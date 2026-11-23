@@ -91,7 +91,7 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
           }
         }}
         disabled={loading}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+        className={`flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold border transition-all ${
           isSubscribed
             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/30'
             : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white hover:bg-slate-700'
@@ -100,7 +100,7 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
       >
         {isSubscribed ? (
           <>
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
+            <div className="hidden sm:block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
             <BellRing className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden lg:inline text-[11px]">Push Active</span>
           </>
@@ -115,7 +115,7 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
       {/* Push Notification Manager Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200 text-slate-900">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-6 shadow-2xl space-y-4">
+          <div className="modal-panel bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-md">

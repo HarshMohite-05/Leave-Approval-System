@@ -155,7 +155,7 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {loading ? (
           <div className="py-24 text-center text-slate-500">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto text-sky-600 mb-3" />
@@ -219,12 +219,12 @@ export default function Home() {
       />
 
       {/* Modern WaterTech Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 py-6 text-xs text-center">
+      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-xs text-center">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>
             &copy; {new Date().getFullYear()} <strong>Nirmaan WaterTech Private Limited</strong>. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-slate-400">
             <span>Mumbai & Ahmedabad Facilities</span>
             <span>•</span>
             <span>Flat Startup Architecture</span>

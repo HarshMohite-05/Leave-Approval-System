@@ -301,12 +301,20 @@ export default function DirectorDashboard({
     return true;
   });
 
+  const rosterQuery = rosterSearch.toLowerCase();
+  const filteredRoster = employees.filter(
+    (e) =>
+      e.name.toLowerCase().includes(rosterQuery) ||
+      e.employee_id.toLowerCase().includes(rosterQuery) ||
+      e.designation.toLowerCase().includes(rosterQuery)
+  );
+
   return (
     <div className="space-y-6">
       {/* Top Welcome & Director Context Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 rounded-2xl p-6 text-white shadow-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-slate-800 flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Executive Authority
             </span>
@@ -314,7 +322,7 @@ export default function DirectorDashboard({
               Co-Director: {currentDirector.employee_id === 'D001' ? 'Neer Savla (D002)' : 'Manav Shah (D001)'}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
             Director Dashboard — {currentDirector.name}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
@@ -323,17 +331,17 @@ export default function DirectorDashboard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-center">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto self-start md:self-center">
           <button
             onClick={onOpenDigest}
-            className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-glow"
+            className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-glow whitespace-nowrap"
           >
             <Clock className="w-4 h-4 text-amber-300" />
             9 AM Briefing
           </button>
           <a
             href="/api/reports/payroll"
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-4 h-4 text-sky-400" />
             Payroll CSV
@@ -342,8 +350,8 @@ export default function DirectorDashboard({
 
         {/* Real-time Web Push Alert Strip */}
         <div className="w-full mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-300">
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-sky-400 flex-shrink-0" />
+          <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+            <Smartphone className="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5 sm:mt-0" />
             <span>
               <strong>Real-Time Mobile & Browser Push:</strong> Instant lock screen alerts whenever an employee applies for leave (no email login needed).
             </span>
@@ -353,17 +361,17 @@ export default function DirectorDashboard({
       </div>
 
       {/* MODULE 1: EXECUTIVE KPI & LIVE ATTENDANCE OVERVIEW */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* KPI 1: Staff Working Today */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Staff Working Today</span>
-            <span className="p-2 rounded-xl bg-sky-50 text-sky-600">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Staff Working Today</span>
+            <span className="p-1.5 sm:p-2 flex-shrink-0 rounded-xl bg-sky-50 text-sky-600">
               <Users className="w-4 h-4" />
             </span>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900">
+          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {activeStaff.length - onLeaveToday.length}/{activeStaff.length}
             </span>
             <span className="text-xs text-slate-500 font-medium">staff on duty</span>
@@ -379,15 +387,15 @@ export default function DirectorDashboard({
         </div>
 
         {/* KPI 2: On Leave Today */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">On Leave Today</span>
-            <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">On Leave Today</span>
+            <span className="p-1.5 sm:p-2 flex-shrink-0 rounded-xl bg-purple-50 text-purple-600">
               <Calendar className="w-4 h-4" />
             </span>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900">{onLeaveToday.length}</span>
+          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">{onLeaveToday.length}</span>
             <span className="text-xs text-purple-600 font-semibold">
               {onLeaveToday.length > 0 ? 'Approved Absence' : 'Full Attendance'}
             </span>
@@ -400,17 +408,17 @@ export default function DirectorDashboard({
         </div>
 
         {/* KPI 3: Pending Approvals */}
-        <div className={`p-5 rounded-2xl border shadow-sm transition-shadow ${
+        <div className={`p-3.5 sm:p-5 rounded-2xl border shadow-sm transition-shadow min-w-0 ${
           pendingLeaves.length > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'
         }`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Approvals</span>
-            <span className={`p-2 rounded-xl ${pendingLeaves.length > 0 ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-slate-100 text-slate-500'}`}>
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Pending Approvals</span>
+            <span className={`p-1.5 sm:p-2 flex-shrink-0 rounded-xl ${pendingLeaves.length > 0 ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-slate-100 text-slate-500'}`}>
               <AlertTriangle className="w-4 h-4" />
             </span>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-slate-900">{pendingLeaves.length}</span>
+          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">{pendingLeaves.length}</span>
             <span className="text-xs text-amber-700 font-bold">
               {pendingLeaves.length > 0 ? 'Awaiting Action' : 'All Clear'}
             </span>
@@ -427,25 +435,25 @@ export default function DirectorDashboard({
         </div>
 
         {/* KPI 4: Field Technician Availability */}
-        <div className={`p-5 rounded-2xl border shadow-sm transition-shadow ${
+        <div className={`p-3.5 sm:p-5 rounded-2xl border shadow-sm transition-shadow min-w-0 ${
           availableTechs.length === 0
             ? 'bg-rose-50 border-rose-300 text-rose-950'
             : availableTechs.length === 1
             ? 'bg-amber-50 border-amber-300 text-amber-950'
             : 'bg-emerald-50 border-emerald-300 text-emerald-950'
         }`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 leading-tight">
               Technician Field Coverage
             </span>
-            <span className={`p-2 rounded-xl ${
+            <span className={`p-1.5 sm:p-2 flex-shrink-0 rounded-xl ${
               availableTechs.length === 0 ? 'bg-rose-200 text-rose-800' : 'bg-emerald-200 text-emerald-800'
             }`}>
               <ShieldAlert className="w-4 h-4" />
             </span>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold">
+          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-2xl sm:text-3xl font-extrabold">
               {availableTechs.length}/{technicians.length}
             </span>
             <span className="text-xs font-bold">
@@ -463,10 +471,10 @@ export default function DirectorDashboard({
       </section>
 
       {/* Main Navigation Tabs */}
-      <div className="flex border-b border-slate-200 overflow-x-auto gap-2">
+      <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0">
         <button
           onClick={() => setActiveTab('INBOX')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'INBOX'
               ? 'border-sky-600 text-sky-700 bg-sky-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -483,7 +491,7 @@ export default function DirectorDashboard({
 
         <button
           onClick={() => setActiveTab('ATTENDANCE')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'ATTENDANCE'
               ? 'border-sky-600 text-sky-700 bg-sky-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -495,7 +503,7 @@ export default function DirectorDashboard({
 
         <button
           onClick={() => setActiveTab('ROSTER')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'ROSTER'
               ? 'border-sky-600 text-sky-700 bg-sky-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -510,7 +518,7 @@ export default function DirectorDashboard({
 
         <button
           onClick={() => setActiveTab('PAYROLL_HOLIDAYS')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'PAYROLL_HOLIDAYS'
               ? 'border-sky-600 text-sky-700 bg-sky-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -526,12 +534,12 @@ export default function DirectorDashboard({
         <div className="space-y-4">
           {/* Sub-filter bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
-            <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
               {(['ALL', 'PENDING', 'OVERLAP', 'HISTORY'] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setInboxFilter(mode)}
-                  className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-colors whitespace-nowrap flex-shrink-0 ${
                     inboxFilter === mode
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -584,7 +592,7 @@ export default function DirectorDashboard({
                   >
                     {/* CRITICAL OVERLAP ALERT BANNER (Direct Requirement) */}
                     {hasOverlap && (
-                      <div className="bg-gradient-to-r from-rose-600 to-red-700 text-white px-5 py-2.5 flex items-center gap-2 text-xs font-bold animate-pulse">
+                      <div className="bg-gradient-to-r from-rose-600 to-red-700 text-white px-4 sm:px-5 py-2.5 flex items-center gap-2 text-xs font-bold animate-pulse">
                         <ShieldAlert className="w-4 h-4 flex-shrink-0" />
                         <span>
                           {leave.technician_overlap_details ||
@@ -595,18 +603,18 @@ export default function DirectorDashboard({
 
                     {/* Same-day emergency banner */}
                     {isSameDay && (
-                      <div className="bg-amber-500 text-white px-5 py-1.5 flex items-center gap-2 text-[11px] font-bold">
+                      <div className="bg-amber-500 text-white px-4 sm:px-5 py-1.5 flex items-start sm:items-center gap-2 text-[11px] font-bold">
                         <Clock className="w-3.5 h-3.5" />
                         <span>🚨 SAME-DAY URGENT: Leave applied starting today! Immediate Director review required.</span>
                       </div>
                     )}
 
-                    <div className="p-5 sm:p-6">
+                    <div className="p-4 sm:p-6">
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         {/* Employee & Leave Info */}
-                        <div className="space-y-2">
+                        <div className="space-y-2 min-w-0 flex-1">
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-bold text-lg text-slate-900">{leave.employee_name}</span>
+                            <span className="font-bold text-base sm:text-lg text-slate-900">{leave.employee_name}</span>
                             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                               {leave.employee_id} • {leave.designation}
                             </span>
@@ -628,7 +636,7 @@ export default function DirectorDashboard({
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-4 text-xs text-slate-600 flex-wrap">
+                          <div className="flex items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 flex-wrap">
                             <span className="flex items-center gap-1 font-semibold text-slate-800">
                               <Calendar className="w-3.5 h-3.5 text-sky-600" />
                               {leave.start_date} {leave.start_date !== leave.end_date ? `to ${leave.end_date}` : ''}
@@ -671,17 +679,17 @@ export default function DirectorDashboard({
 
                         {/* 1-Click Director Action Buttons */}
                         {isPending && (
-                          <div className="flex items-center gap-2 self-start md:self-center flex-shrink-0 pt-2 md:pt-0">
+                          <div className="flex items-center gap-2 w-full md:w-auto md:self-center flex-shrink-0">
                             <button
                               onClick={() => triggerLeaveAction(leave, 'APPROVE')}
-                              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                              className="flex-1 md:flex-none justify-center px-4 py-2.5 md:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
                             >
                               <CheckCircle2 className="w-4 h-4" />
                               Approve
                             </button>
                             <button
                               onClick={() => triggerLeaveAction(leave, 'REJECT')}
-                              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                              className="flex-1 md:flex-none justify-center px-4 py-2.5 md:py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
                             >
                               <XCircle className="w-4 h-4" />
                               Reject
@@ -723,10 +731,10 @@ export default function DirectorDashboard({
                   .map((emp) => (
                     <div
                       key={emp.id}
-                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-lg ${emp.avatar_color || 'bg-slate-700'} text-white font-bold flex items-center justify-center text-xs`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-8 h-8 flex-shrink-0 rounded-lg ${emp.avatar_color || 'bg-slate-700'} text-white font-bold flex items-center justify-center text-xs`}>
                           {emp.name.charAt(0)}
                         </div>
                         <div>
@@ -734,7 +742,7 @@ export default function DirectorDashboard({
                           <p className="text-slate-500">{emp.designation} • {emp.employee_id}</p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] whitespace-nowrap flex-shrink-0">
                         ON DUTY
                       </span>
                     </div>
@@ -757,14 +765,14 @@ export default function DirectorDashboard({
                   {onLeaveToday.map((leave) => (
                     <div
                       key={leave.id}
-                      className="p-3 rounded-xl bg-purple-50/50 border border-purple-200 flex items-center justify-between text-xs"
+                      className="p-3 rounded-xl bg-purple-50/50 border border-purple-200 flex items-start sm:items-center justify-between gap-2 text-xs"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-bold text-slate-900">{leave.employee_name}</p>
                         <p className="text-slate-500">{leave.designation} • {leave.employee_id}</p>
                         <p className="text-[11px] text-purple-700 mt-1 italic">&ldquo;{leave.reason}&rdquo;</p>
                       </div>
-                      <div className="text-right">
+                      <div className="text-right flex-shrink-0">
                         <span className="px-2 py-0.5 rounded bg-purple-200 text-purple-900 font-bold text-[10px]">
                           {leave.leave_type}
                         </span>
@@ -784,7 +792,8 @@ export default function DirectorDashboard({
               Upcoming 7-Day Staff Availability Strip
             </h3>
 
-            <div className="grid grid-cols-7 gap-2">
+            <div className="overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
+            <div className="grid grid-cols-7 gap-2 min-w-[560px] sm:min-w-0">
               {[0, 1, 2, 3, 4, 5, 6].map((offset) => {
                 const dayDate = new Date();
                 dayDate.setDate(dayDate.getDate() + offset);
@@ -799,7 +808,7 @@ export default function DirectorDashboard({
                 return (
                   <div
                     key={offset}
-                    className={`p-3 rounded-xl border text-center text-xs ${
+                    className={`p-2 sm:p-3 rounded-xl border text-center text-xs ${
                       offset === 0
                         ? 'bg-sky-50 border-sky-300 ring-2 ring-sky-200'
                         : isSun
@@ -832,6 +841,7 @@ export default function DirectorDashboard({
                 );
               })}
             </div>
+            </div>
           </div>
         </div>
       )}
@@ -840,21 +850,21 @@ export default function DirectorDashboard({
       {activeTab === 'ROSTER' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={rosterSearch}
                 onChange={(e) => setRosterSearch(e.target.value)}
                 placeholder="Search employee by name, ID or role..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                className="w-full pl-9 pr-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setAddEmpModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
               >
                 <UserPlus className="w-4 h-4 text-sky-400" />
                 + Add New Employee
@@ -862,8 +872,111 @@ export default function DirectorDashboard({
             </div>
           </div>
 
-          {/* Employee Table / Cards */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          {/* Employee Cards (phones) */}
+          <div className="md:hidden space-y-3">
+            {filteredRoster.length === 0 && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">
+                No employees match your search.
+              </div>
+            )}
+            {filteredRoster.map((emp) => {
+              const b = emp.balance;
+              const isDirector = emp.role === 'DIRECTOR';
+              return (
+                <div key={emp.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 text-xs">
+                  <div className="flex items-start gap-3">
+                    <div className={`w-10 h-10 flex-shrink-0 rounded-xl ${emp.avatar_color || 'bg-slate-800'} text-white font-bold flex items-center justify-center text-sm shadow-sm`}>
+                      {emp.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-sm text-slate-900 flex items-center gap-1.5 flex-wrap">
+                        {emp.name}
+                        {emp.status === 'INACTIVE' && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
+                            INACTIVE
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] text-slate-400 font-mono">{emp.employee_id}</p>
+                      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                          isDirector
+                            ? 'bg-sky-100 text-sky-800 border border-sky-300'
+                            : emp.role === 'ADMIN'
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {emp.designation}
+                        </span>
+                        <span className="text-[11px] text-slate-400">{emp.department}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-slate-600">
+                    <a href={`tel:${emp.contact}`} className="flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                      <span>{emp.contact}</span>
+                    </a>
+                    <a href={`mailto:${emp.email}`} className="flex items-center gap-1.5 min-w-0">
+                      <Mail className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                      <span className="truncate">{emp.email}</span>
+                    </a>
+                    <p className="text-[11px]">
+                      Reports to:{' '}
+                      {emp.reports_to === 'None' ? (
+                        <span className="text-slate-400 italic">None (Director)</span>
+                      ) : (
+                        <span className="text-sky-700 font-semibold">Manav & Neer (Directors)</span>
+                      )}
+                    </p>
+                  </div>
+
+                  {b && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-medium text-[11px] border border-sky-200">
+                        CL: {b.cl_allocated - b.cl_used - b.cl_pending}/{b.cl_allocated}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 font-medium text-[11px] border border-purple-200">
+                        SL: {b.sl_allocated - b.sl_used - b.sl_pending}/{b.sl_allocated}
+                      </span>
+                      {b.co_allocated > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold text-[11px] border border-indigo-200">
+                          CO: {b.co_allocated - b.co_used - b.co_pending}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {!isDirector && emp.status === 'ACTIVE' && (
+                    <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedEmpForCompOff(emp);
+                          setCompOffModalOpen(true);
+                        }}
+                        className="flex-1 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 flex items-center justify-center gap-1"
+                      >
+                        <Award className="w-3.5 h-3.5" /> +1 Comp-Off
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEmpToDelete(emp);
+                          setDeleteModalOpen(true);
+                        }}
+                        className="py-2 px-3 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 font-bold text-xs flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Employee Table (tablet & desktop) */}
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
@@ -877,13 +990,7 @@ export default function DirectorDashboard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {employees
-                    .filter((e) =>
-                      e.name.toLowerCase().includes(rosterSearch.toLowerCase()) ||
-                      e.employee_id.toLowerCase().includes(rosterSearch.toLowerCase()) ||
-                      e.designation.toLowerCase().includes(rosterSearch.toLowerCase())
-                    )
-                    .map((emp) => {
+                  {filteredRoster.map((emp) => {
                       const b = emp.balance;
                       const isDirector = emp.role === 'DIRECTOR';
 
@@ -1006,7 +1113,7 @@ export default function DirectorDashboard({
       {activeTab === 'PAYROLL_HOLIDAYS' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Payroll Export Card */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl bg-sky-100 text-sky-700">
                 <FileSpreadsheet className="w-6 h-6" />
@@ -1034,15 +1141,15 @@ export default function DirectorDashboard({
           </div>
 
           {/* Public Holidays Manager */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <h3 className="font-bold text-base text-slate-900">Company Public Holidays</h3>
                 <p className="text-xs text-slate-500">Holidays are automatically excluded from leave deductions.</p>
               </div>
               <button
                 onClick={() => setAddHolidayOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Holiday
               </button>
@@ -1074,7 +1181,7 @@ export default function DirectorDashboard({
       {/* MODAL 1: APPROVAL / REJECTION REMARKS */}
       {remarksModalOpen && selectedLeaveForAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-150">
             <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
               {pendingActionType === 'APPROVE' ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -1131,7 +1238,7 @@ export default function DirectorDashboard({
       {/* MODAL 2: ADD NEW EMPLOYEE (DIRECTOR ONLY) */}
       {addEmpModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
                 <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -1156,7 +1263,7 @@ export default function DirectorDashboard({
             )}
 
             <form onSubmit={handleAddEmployee} className="mt-4 space-y-3.5 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700">Employee ID</label>
                   <input
@@ -1180,7 +1287,7 @@ export default function DirectorDashboard({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700">Role *</label>
                   <select
@@ -1206,7 +1313,7 @@ export default function DirectorDashboard({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700">Contact Number *</label>
                   <input
@@ -1272,7 +1379,7 @@ export default function DirectorDashboard({
       {/* MODAL 3: GRANT COMP-OFF */}
       {compOffModalOpen && selectedEmpForCompOff && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl">
             <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
               <Award className="w-5 h-5 text-indigo-600" />
               Grant +1 Day Comp-Off
@@ -1315,7 +1422,7 @@ export default function DirectorDashboard({
       {/* MODAL 4: DELETE CONFIRMATION */}
       {deleteModalOpen && empToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-rose-200 max-w-md w-full p-6 shadow-2xl">
+          <div className="modal-panel bg-white rounded-2xl border border-rose-200 max-w-md w-full p-5 sm:p-6 shadow-2xl">
             <h3 className="font-bold text-lg text-rose-600 flex items-center gap-2">
               <Trash2 className="w-5 h-5" /> Remove Employee from Roster
             </h3>
@@ -1347,7 +1454,7 @@ export default function DirectorDashboard({
       {/* MODAL 5: ADD HOLIDAY */}
       {addHolidayOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-6 shadow-2xl">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 sm:p-6 shadow-2xl">
             <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-sky-600" /> Add Public Holiday
             </h3>

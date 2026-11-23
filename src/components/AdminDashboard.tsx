@@ -133,9 +133,9 @@ export default function AdminDashboard({
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Top Banner with Authorization & Mail Dispatch Status */}
-      <div className="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-xl border border-purple-900/40">
+      <div className="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-purple-900/40">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -145,7 +145,7 @@ export default function AdminDashboard({
                 Direct Sync: <strong className="text-purple-300">Manav Shah & Neer Savla</strong>
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
               Operations & Approvals — {currentAdmin.name}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
@@ -153,7 +153,7 @@ export default function AdminDashboard({
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start md:self-center flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-2.5 self-start md:self-center flex-wrap">
             <PushNotificationButton userId={currentAdmin.id} userName={currentAdmin.name} />
 
             {onOpenNotifications && (
@@ -177,8 +177,8 @@ export default function AdminDashboard({
 
         {/* Authorization & Status Badge */}
         <div className="mt-4 pt-3 border-t border-purple-800/40 flex items-center justify-between flex-wrap gap-2 text-xs text-purple-200">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+          <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5 sm:mt-0" />
             <span>
               <strong>Leave Approval Authority Enabled:</strong> Admin has full authority to approve/reject leave requests. Every decision updates balances and alerts staff in real time.
             </span>
@@ -190,10 +190,10 @@ export default function AdminDashboard({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 overflow-x-auto gap-2">
+      <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0">
         <button
           onClick={() => setActiveTab('LEAVE_APPROVALS')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'LEAVE_APPROVALS'
               ? 'border-purple-600 text-purple-700 bg-purple-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -210,7 +210,7 @@ export default function AdminDashboard({
 
         <button
           onClick={() => setActiveTab('COMPANY_CALENDAR')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'COMPANY_CALENDAR'
               ? 'border-purple-600 text-purple-700 bg-purple-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -222,7 +222,7 @@ export default function AdminDashboard({
 
         <button
           onClick={() => setActiveTab('HOLIDAYS_PAYROLL')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'HOLIDAYS_PAYROLL'
               ? 'border-purple-600 text-purple-700 bg-purple-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -234,7 +234,7 @@ export default function AdminDashboard({
 
         <button
           onClick={() => setActiveTab('PERSONAL')}
-          className={`py-3 px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
             activeTab === 'PERSONAL'
               ? 'border-purple-600 text-purple-700 bg-purple-50/50'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -254,8 +254,8 @@ export default function AdminDashboard({
               <div className="p-2.5 rounded-xl bg-sky-600 text-white shadow-sm flex-shrink-0">
                 <Bell className="w-5 h-5" />
               </div>
-              <div className="text-xs text-slate-700 space-y-1">
-                <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <div className="text-xs text-slate-700 space-y-1 min-w-0">
+                <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2 flex-wrap">
                   Real-Time Notification & Approval Engine
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
                     Live Sync Enabled
@@ -276,9 +276,9 @@ export default function AdminDashboard({
 
           {/* Pending Leave Requests Queue */}
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2 flex-wrap">
                   <Clock className="w-4 h-4 text-amber-500" />
                   Pending Approvals Queue
                   <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
@@ -311,12 +311,12 @@ export default function AdminDashboard({
                   return (
                     <div
                       key={leave.id}
-                      className={`p-5 transition-colors ${
+                      className={`p-4 sm:p-5 transition-colors ${
                         overlap.hasOverlap ? 'bg-rose-50/40' : 'hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="space-y-2">
+                        <div className="space-y-2 min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-slate-900 text-sm">
                               {leave.employee_name}
@@ -337,7 +337,7 @@ export default function AdminDashboard({
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-4 text-xs text-slate-600 flex-wrap">
+                          <div className="flex items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 flex-wrap">
                             <div className="flex items-center gap-1.5 font-mono">
                               <Calendar className="w-3.5 h-3.5 text-purple-600" />
                               <span>{leave.start_date} to {leave.end_date}</span>
@@ -363,10 +363,10 @@ export default function AdminDashboard({
                         </div>
 
                         {/* Action Buttons for Admin */}
-                        <div className="flex items-center gap-2.5 self-start lg:self-center flex-shrink-0">
+                        <div className="flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto lg:self-center flex-shrink-0">
                           <button
                             onClick={() => handleOpenActionModal(leave, 'APPROVE')}
-                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all"
+                            className="flex-1 lg:flex-none justify-center px-4 py-2.5 lg:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all whitespace-nowrap"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             Approve Leave
@@ -374,7 +374,7 @@ export default function AdminDashboard({
 
                           <button
                             onClick={() => handleOpenActionModal(leave, 'REJECT')}
-                            className="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold text-xs flex items-center gap-1.5 transition-all"
+                            className="flex-1 lg:flex-none justify-center px-3.5 py-2.5 lg:py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold text-xs flex items-center gap-1.5 transition-all whitespace-nowrap"
                           >
                             <XCircle className="w-4 h-4" />
                             Reject Request
@@ -390,7 +390,7 @@ export default function AdminDashboard({
 
           {/* Decision & Approval Log */}
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
                   <Bell className="w-4 h-4 text-purple-600" />
@@ -403,7 +403,7 @@ export default function AdminDashboard({
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
                   <tr>
                     <th className="p-3">Staff Member</th>
@@ -478,21 +478,21 @@ export default function AdminDashboard({
 
       {/* TAB 2: COMPANY ATTENDANCE LOG */}
       {activeTab === 'COMPANY_CALENDAR' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm space-y-4 p-6">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm space-y-4 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="min-w-0">
               <h3 className="font-bold text-base text-slate-900">Company-Wide Approved Leave Logs</h3>
               <p className="text-xs text-slate-500">
                 Attendance and coverage overview for operations scheduling and salary sync.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 whitespace-nowrap">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Active Roster
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <table className="w-full min-w-[720px] text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
                 <tr>
                   <th className="p-3">Staff Member</th>
@@ -542,7 +542,7 @@ export default function AdminDashboard({
       {activeTab === 'HOLIDAYS_PAYROLL' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Payroll Export Card */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl bg-purple-100 text-purple-700">
                 <FileSpreadsheet className="w-6 h-6" />
@@ -570,15 +570,15 @@ export default function AdminDashboard({
           </div>
 
           {/* Holiday Manager */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <h3 className="font-bold text-base text-slate-900">Company Public Holidays</h3>
                 <p className="text-xs text-slate-500">Maintained by Admin for automated smart day deduction.</p>
               </div>
               <button
                 onClick={() => setAddHolidayOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Holiday
               </button>
@@ -622,7 +622,7 @@ export default function AdminDashboard({
       {/* Modal: Approve / Reject Decision with Email Dispatch Preview */}
       {remarksModalOpen && selectedLeaveForAction && pendingActionType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
+          <div className="modal-panel bg-white rounded-3xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div
@@ -716,7 +716,7 @@ export default function AdminDashboard({
       {/* Modal: Add Holiday */}
       {addHolidayOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-6 shadow-2xl">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 sm:p-6 shadow-2xl">
             <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-purple-600" /> Add Public Holiday
             </h3>

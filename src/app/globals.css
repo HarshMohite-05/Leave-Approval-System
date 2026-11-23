@@ -11,6 +11,47 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-feature-settings: "rlig" 1, "calt" 1;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Guard against stray horizontal overflow on phones; clip (not hidden) keeps the sticky navbar working */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* iOS Safari zooms into any focused field under 16px; keep fields at 16px on phones */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Safe-area helpers for notched phones / installed PWA (black-translucent status bar) */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Scrollable modal: keeps tall dialogs reachable on short phone screens */
+.modal-panel {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Hide scrollbar on horizontally scrolling tab strips while keeping them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom scrollbars */

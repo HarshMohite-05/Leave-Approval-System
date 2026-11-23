@@ -164,7 +164,7 @@ export default function EmployeeDashboard({
       {/* Top Welcome Card with Flat Hierarchy Reminder */}
       <div className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
                 {currentUser.employee_id} • {currentUser.designation}
@@ -173,7 +173,7 @@ export default function EmployeeDashboard({
                 Reports Directly to: <strong className="text-sky-300">Manav Shah & Neer Savla</strong> (Directors)
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
               Welcome, {currentUser.name}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
@@ -196,60 +196,60 @@ export default function EmployeeDashboard({
       {/* BALANCE CARDS (Mobile-First Responsive Grid) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Casual Leave */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Casual Leave (CL)</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden min-w-0">
+          <div className="flex items-start justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Casual Leave (CL)</span>
+            <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 bg-sky-100 text-sky-800">
               12/yr
             </span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-slate-900">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {balance ? balance.cl_allocated - balance.cl_used - balance.cl_pending : 0}
             </span>
             <span className="text-xs text-slate-400 font-medium">days left</span>
           </div>
-          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
             <span>Used: <strong>{balance?.cl_used || 0}</strong></span>
             <span>Pending: <strong className="text-amber-600">{balance?.cl_pending || 0}</strong></span>
           </div>
         </div>
 
         {/* Sick Leave */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sick Leave (SL)</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden min-w-0">
+          <div className="flex items-start justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Sick Leave (SL)</span>
+            <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 bg-purple-100 text-purple-800">
               12/yr
             </span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-slate-900">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {balance ? balance.sl_allocated - balance.sl_used - balance.sl_pending : 0}
             </span>
             <span className="text-xs text-slate-400 font-medium">days left</span>
           </div>
-          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
             <span>Used: <strong>{balance?.sl_used || 0}</strong></span>
             <span>Pending: <strong className="text-amber-600">{balance?.sl_pending || 0}</strong></span>
           </div>
         </div>
 
         {/* Comp-Off & LOP */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Comp-Off / LOP</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden min-w-0">
+          <div className="flex items-start justify-between gap-1.5 mb-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Comp-Off / LOP</span>
+            <span className="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 bg-indigo-100 text-indigo-800">
               Director Grant
             </span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-slate-900">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {balance ? balance.co_allocated - balance.co_used - balance.co_pending : 0}
             </span>
             <span className="text-xs text-slate-400 font-medium">Comp-Off left</span>
           </div>
-          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
             <span>Total Granted: <strong>{balance?.co_allocated || 0}</strong></span>
             <span>LOP Taken: <strong className="text-rose-600">{balance?.lop_days || 0}</strong></span>
           </div>
@@ -257,9 +257,9 @@ export default function EmployeeDashboard({
       </div>
 
       {/* MY LEAVE HISTORY & REAL-TIME TIMELINE */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
               <CalendarDays className="w-5 h-5 text-sky-600" /> My Leave Requests & Approvals
             </h2>
@@ -269,9 +269,9 @@ export default function EmployeeDashboard({
           </div>
           <button
             onClick={onRefreshData}
-            className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs flex items-center gap-1"
+            className="p-2 sm:p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs flex items-center gap-1 flex-shrink-0"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
 
@@ -302,7 +302,7 @@ export default function EmployeeDashboard({
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-sm text-slate-900">
                           {l.leave_type} LEAVE
@@ -331,7 +331,7 @@ export default function EmployeeDashboard({
                         <strong>Dates:</strong> {l.start_date} {l.start_date !== l.end_date ? `to ${l.end_date}` : ''}
                       </p>
 
-                      <p className="text-xs text-slate-700 bg-white/80 p-2 rounded-lg border border-slate-200/80 inline-block">
+                      <p className="text-xs text-slate-700 bg-white/80 p-2 rounded-lg border border-slate-200/80 inline-block max-w-full">
                         <strong>Reason:</strong> &ldquo;{l.reason}&rdquo;
                       </p>
 
@@ -354,7 +354,7 @@ export default function EmployeeDashboard({
                     </div>
 
                     {/* Status Badge & Cancel Action */}
-                    <div className="flex items-center gap-2 sm:self-center self-end">
+                    <div className="flex items-center gap-2 sm:self-center self-end flex-shrink-0">
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                         isPending
                           ? 'bg-amber-100 text-amber-800 border border-amber-300 animate-pulse'
@@ -389,10 +389,10 @@ export default function EmployeeDashboard({
 
       {/* MODAL: APPLY FOR LEAVE (MOBILE-FIRST) */}
       {showApplyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl my-8 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-              <div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-150">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+              <div className="min-w-0">
                 <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-sky-600" /> Apply for Leave
                 </h3>
@@ -402,7 +402,7 @@ export default function EmployeeDashboard({
               </div>
               <button
                 onClick={() => setShowApplyModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-xl font-bold p-1"
+                className="text-slate-400 hover:text-slate-600 text-2xl leading-none font-bold w-9 h-9 -mr-1 -mt-1 rounded-lg hover:bg-slate-100 flex items-center justify-center flex-shrink-0"
               >
                 &times;
               </button>
@@ -441,7 +441,7 @@ export default function EmployeeDashboard({
               {/* Leave Type */}
               <div>
                 <label className="font-bold text-slate-700 block mb-1">Leave Category</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {(['CASUAL', 'SICK', 'COMP_OFF'] as const).map((type) => (
                     <button
                       key={type}
@@ -457,7 +457,7 @@ export default function EmployeeDashboard({
                     </button>
                   ))}
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500">
                   <span>Available in {leaveType}: <strong>{currentAvailableBalance} days</strong></span>
                   <button
                     type="button"
@@ -470,7 +470,7 @@ export default function EmployeeDashboard({
               </div>
 
               {/* Half-Day Toggle */}
-              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
                 <div>
                   <label htmlFor="half-day-toggle" className="font-bold text-slate-800 cursor-pointer">Half Day Leave (0.5 Day)</label>
                   <p className="text-[11px] text-slate-500">Deducts exactly 0.5 days from balance</p>
@@ -480,7 +480,7 @@ export default function EmployeeDashboard({
                   type="checkbox"
                   checked={isHalfDay}
                   onChange={(e) => setIsHalfDay(e.target.checked)}
-                  className="w-4 h-4 text-sky-600 rounded cursor-pointer"
+                  className="w-5 h-5 sm:w-4 sm:h-4 flex-shrink-0 text-sky-600 rounded cursor-pointer"
                 />
               </div>
 
@@ -545,12 +545,14 @@ export default function EmployeeDashboard({
               </div>
 
               {/* Smart calculation display */}
-              <div className="p-3 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center justify-between text-xs text-sky-900">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-sky-600" />
-                  <strong>Smart Net Working Days:</strong> (Excludes Sundays & Holidays)
+              <div className="p-3 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center justify-between gap-3 text-xs text-sky-900">
+                <span className="flex items-start gap-1.5 min-w-0">
+                  <Sparkles className="w-4 h-4 text-sky-600 flex-shrink-0" />
+                  <span>
+                    <strong>Smart Net Working Days:</strong> (Excludes Sundays & Holidays)
+                  </span>
                 </span>
-                <span className="font-extrabold text-sm text-sky-950 bg-white px-2.5 py-0.5 rounded-lg border border-sky-200">
+                <span className="font-extrabold text-sm text-sky-950 bg-white px-2.5 py-0.5 rounded-lg border border-sky-200 whitespace-nowrap flex-shrink-0">
                   {calculatedDays} {calculatedDays === 1 ? 'day' : 'days'}
                 </span>
               </div>
@@ -569,7 +571,7 @@ export default function EmployeeDashboard({
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowApplyModal(false)}
@@ -580,7 +582,7 @@ export default function EmployeeDashboard({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5"
+                  className="px-6 py-3 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5"
                 >
                   {submitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   Submit to Directors &rarr;

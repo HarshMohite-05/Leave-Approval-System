@@ -47,8 +47,8 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col justify-center items-center p-4">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col justify-center items-center px-4 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
         {/* Left: Branding & Overview */}
         <div className="lg:col-span-5 space-y-6 text-white text-center lg:text-left">
           <div className="inline-flex items-center gap-3">
@@ -69,7 +69,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
               Leave & Attendance Portal
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -77,7 +77,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
             </p>
           </div>
 
-          <div className="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 space-y-2.5 text-xs text-slate-300 text-left">
+          <div className="hidden sm:block bg-slate-900/80 rounded-2xl border border-slate-800 p-4 space-y-2.5 text-xs text-slate-300 text-left">
             <div className="flex items-center gap-2 font-bold text-white">
               <Shield className="w-4 h-4 text-sky-400" /> System Features
             </div>
@@ -88,7 +88,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         </div>
 
         {/* Right: Login Form */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+        <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900">Sign in to your account</h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -109,10 +109,13 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                 Employee ID or Email Address
               </label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="e.g. D001 or manav@nirmaanwatertech.com"
@@ -126,10 +129,11 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"

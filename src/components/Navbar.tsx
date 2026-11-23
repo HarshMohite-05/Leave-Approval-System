@@ -65,19 +65,19 @@ export default function Navbar({
   const RoleIcon = badgeInfo?.icon || UserIcon;
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-white shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-white shadow-lg safe-top">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo & Title */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center shadow-glow text-white">
-            <Droplets className="w-6 h-6 animate-pulse" />
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center shadow-glow text-white">
+            <Droplets className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent">
                 NIRMAAN
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-sky-500/20 text-sky-400 border border-sky-400/30">
+              <span className="hidden min-[400px]:inline text-xs px-2 py-0.5 rounded-full font-semibold bg-sky-500/20 text-sky-400 border border-sky-400/30">
                 WaterTech
               </span>
             </div>
@@ -88,10 +88,10 @@ export default function Navbar({
         </div>
 
         {/* Center / Right Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           {/* Logged-In User Profile Card */}
           {currentUser && (
-            <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 shadow-sm">
+            <div className="flex items-center gap-2.5 p-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 shadow-sm">
               <div
                 className={`w-7 h-7 rounded-lg ${
                   currentUser.avatar_color || 'bg-slate-700'
@@ -116,7 +116,7 @@ export default function Navbar({
 
               {badgeInfo && (
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-semibold border flex items-center gap-1 ${badgeInfo.classes}`}
+                  className={`hidden md:flex px-2 py-0.5 rounded text-[10px] font-semibold border items-center gap-1 ${badgeInfo.classes}`}
                 >
                   <RoleIcon className="w-3 h-3" />
                   <span>{badgeInfo.label}</span>
@@ -128,11 +128,11 @@ export default function Navbar({
           {/* 9 AM Director Digest Button */}
           <button
             onClick={onOpenDailyDigest}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white text-xs font-semibold shadow-glow transition-all"
+            className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white text-xs font-semibold shadow-glow transition-all"
             title="Preview 9 AM Director Digest"
           >
             <SunMedium className="w-4 h-4 text-amber-300" />
-            <span className="hidden sm:inline">9 AM Digest</span>
+            <span className="hidden md:inline">9 AM Digest</span>
           </button>
 
           {/* Mobile & Browser Web Push Notification Trigger */}

@@ -81,12 +81,12 @@ export default function DirectorNotificationDrawer({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
         <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-slate-200">
           {/* Header */}
-          <div className="p-5 bg-gradient-to-r from-slate-900 to-sky-950 text-white flex items-center justify-between border-b border-slate-800">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
+          <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))] bg-gradient-to-r from-slate-900 to-sky-950 text-white flex items-center justify-between gap-2 border-b border-slate-800">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 flex-shrink-0 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
                 <Bell className="w-5 h-5" />
               </div>
               <div>
@@ -117,7 +117,7 @@ export default function DirectorNotificationDrawer({
           </div>
 
           {/* Subheader: Channels Status Banner */}
-          <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+          <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Push & In-App: <strong>Active (200 OK)</strong></span>
@@ -129,7 +129,7 @@ export default function DirectorNotificationDrawer({
 
           {/* Filter Bar */}
           <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-1 bg-white">
-            <div className="flex items-center gap-1 overflow-x-auto text-xs py-1">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs py-1 min-w-0">
               {(['ALL', 'OVERLAP', 'SUBMISSIONS', 'DECISIONS'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -232,7 +232,7 @@ export default function DirectorNotificationDrawer({
           </div>
 
           {/* Footer note */}
-          <div className="p-3 bg-white border-t border-slate-200 text-center text-[11px] text-slate-500">
+          <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-white border-t border-slate-200 text-center text-[11px] text-slate-500">
             Targeting Directors: <strong>Manav Shah (`D001`)</strong> & <strong>Neer Savla (`D002`)</strong>
           </div>
         </div>
