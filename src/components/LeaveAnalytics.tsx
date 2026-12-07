@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { eachDayOfInterval, format, parseISO, subDays, startOfYear, startOfMonth, subMonths, differenceInCalendarDays } from 'date-fns';
+import { eachDayOfInterval, format, parseISO, subDays, startOfMonth, subMonths } from 'date-fns';
 import { User, LeaveRequest, Holiday, LeaveBalance, LeaveType } from '@/lib/types';
 import { fmtRange } from '@/lib/leave-calendar';
+import MonthRangePicker, { MonthRange, monthsAgo, rangeBounds, rangeLabel, rangeMonths } from './MonthRangePicker';
 import { TrendingUp, TrendingDown, Minus, CalendarMinus, Percent, Hourglass, Wallet, ChevronRight } from 'lucide-react';
 
 type Employee = User & { balance?: LeaveBalance | null };
@@ -14,14 +15,6 @@ interface LeaveAnalyticsProps {
   holidays: Holiday[];
 }
 
-type Period = '30D' | '90D' | 'YTD' | '12M';
-
-const PERIOD_LABEL: Record<Period, string> = {
-  '30D': 'Last 30 days',
-  '90D': 'Last 90 days',
-  YTD: 'Year to date',
-  '12M': 'Last 12 months',
-};
 
 // Blue-family palette, fixed order per leave type (unpaid stands out in amber).
 const TYPE_ORDER: LeaveType[] = ['CASUAL', 'SICK', 'COMP_OFF', 'UNPAID'];
@@ -56,12 +49,6 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-function periodRange(period: Period, today: Date): { from: Date; to: Date } {
-  if (period === '30D') return { from: subDays(today, 29), to: today };
-  if (period === '90D') return { from: subDays(today, 89), to: today };
-  if (period === 'YTD') return { from: startOfYear(today), to: today };
-  return { from: subDays(today, 364), to: today };
-}
 
 function countWorkingDays(from: Date, to: Date, holidaySet: Set<string>): number {
   if (from > to) return 0;
@@ -118,7 +105,7 @@ function BalanceBar({ label, left, of, color }: { label: string; left: number; o
 }
 
 export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmployees, holidays }: LeaveAnalyticsProps) {
-  const [period, setPeriod] = useState<Period>('90D');
+  const [range, setRange] = useState<Exclude<MonthRange, null>>(() => monthsAgo(2)!);
   const [employeeId, setEmployeeId] = useState<string>('ALL');
   const [hoverMonth, setHoverMonth] = useState<number | null>(null);
 
@@ -157,12 +144,11 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
     }
     const sum = (rs: DayRecord[]) => rs.reduce((s, r) => s + r.weight, 0);
 
-    const { from, to } = periodRange(period, today);
-    const fromStr = ymd(from);
-    const toStr = ymd(to);
-    const spanDays = differenceInCalendarDays(to, from) + 1;
+    const { from, to, fromStr, toStr } = rangeBounds(range)!;
+    // Previous period = the same number of months immediately before the chosen range
+    const nMonths = rangeMonths(range);
+    const prevFrom = startOfMonth(subMonths(from, nMonths));
     const prevTo = subDays(from, 1);
-    const prevFrom = subDays(prevTo, spanDays - 1);
     const cur = records.filter((r) => r.date >= fromStr && r.date <= toStr);
     const prev = records.filter((r) => r.date >= ymd(prevFrom) && r.date <= ymd(prevTo));
 
@@ -179,8 +165,10 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
 
     const mix = TYPE_ORDER.map((t) => ({ type: t, days: sum(cur.filter((r) => r.type === t)) }));
 
-    // 12-month trend (independent of the period filter)
-    const months = Array.from({ length: 12 }, (_, i) => startOfMonth(subMonths(today, 11 - i)));
+    // Monthly trend for the chosen months; a single month shows the 6 months up to it for context
+    const trendCount = nMonths === 1 ? 6 : nMonths;
+    const lastMonth = startOfMonth(to);
+    const months = Array.from({ length: trendCount }, (_, i) => startOfMonth(subMonths(lastMonth, trendCount - 1 - i)));
     const trend = months.map((m) => {
       const key = format(m, 'yyyy-MM');
       const monthRecs = records.filter((r) => r.date.startsWith(key));
@@ -227,7 +215,7 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
       .sort((x, y) => y.days - x.days || x.emp.name.localeCompare(y.emp.name));
 
     return { headcount: staff.length, workingDays, daysTaken, prevDaysTaken, absenceRate, prevAbsenceRate, pending, oldestPendingHrs, lopDays, mix, trend, trendMax, summaries };
-  }, [allLeaves, staffOptions, selectedEmp, holidays, period]);
+  }, [allLeaves, staffOptions, selectedEmp, holidays, range]);
 
   const delta = (curV: number, prevV: number, fmt: (n: number) => string) => {
     if (!prevV && !curV) return { icon: Minus, text: 'No change vs previous period', cls: 'text-slate-500' };
@@ -264,21 +252,7 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
             </option>
           ))}
         </select>
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-desk-sand overflow-x-auto no-scrollbar" role="tablist" aria-label="Period">
-          {(Object.keys(PERIOD_LABEL) as Period[]).map((p) => (
-            <button
-              key={p}
-              role="tab"
-              aria-selected={period === p}
-              onClick={() => setPeriod(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
-                period === p ? 'bg-desk-teal text-white shadow-sm' : 'text-slate-600 hover:text-desk-ink'
-              }`}
-            >
-              {PERIOD_LABEL[p]}
-            </button>
-          ))}
-        </div>
+        <MonthRangePicker value={range} onChange={(r) => r && setRange(r)} />
       </div>
 
       {/* The four numbers that matter */}
@@ -312,14 +286,14 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
           sub={a.oldestPendingHrs !== null ? `Oldest waiting ${ageText(a.oldestPendingHrs)}` : 'Nothing waiting'}
           subClass={a.oldestPendingHrs !== null && a.oldestPendingHrs > 48 ? 'text-rose-600' : 'text-slate-500'}
         />
-        <Kpi label="Unpaid (LOP) days" value={fmtDays(a.lopDays)} icon={Wallet} sub={PERIOD_LABEL[period]} />
+        <Kpi label="Unpaid (LOP) days" value={fmtDays(a.lopDays)} icon={Wallet} sub={rangeLabel(range)} />
       </section>
 
       {/* Trend + mix */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
           <h3 className="font-bold text-desk-ink">Leave days per month</h3>
-          <p className="text-xs text-slate-500 mb-3">Last 12 months · approved working days, by type</p>
+          <p className="text-xs text-slate-500 mb-3">{range.from === range.to ? `6 months to ${rangeLabel(range)}` : rangeLabel(range)} · approved working days, by type</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-xs text-slate-600">
             {TYPE_ORDER.map((t) => (
               <span key={t} className="flex items-center gap-1.5">
@@ -380,7 +354,7 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
 
         <Card>
           <h3 className="font-bold text-desk-ink">Leave type mix</h3>
-          <p className="text-xs text-slate-500 mb-4">{PERIOD_LABEL[period]} · share of days</p>
+          <p className="text-xs text-slate-500 mb-4">{rangeLabel(range)} · share of days</p>
           {totalMix === 0 ? (
             <p className="py-10 text-center text-sm text-slate-400">No approved leave in this period.</p>
           ) : (
@@ -415,7 +389,7 @@ export default function LeaveAnalytics({ leaves: allLeaves, employees: allEmploy
         <div className="flex items-end justify-between gap-3 mb-3">
           <div>
             <h3 className="text-lg font-bold text-desk-ink">Employee summary</h3>
-            <p className="text-xs text-slate-500">{PERIOD_LABEL[period]} · leave taken, balance left this year, and what is coming up</p>
+            <p className="text-xs text-slate-500">{rangeLabel(range)} · leave taken, balance left this year, and what is coming up</p>
           </div>
           {selectedEmp && (
             <button onClick={() => setEmployeeId('ALL')} className="text-sm font-semibold text-desk-teal hover:underline">

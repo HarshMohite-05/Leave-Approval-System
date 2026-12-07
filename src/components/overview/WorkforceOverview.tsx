@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { endOfMonth, format, startOfMonth } from 'date-fns';
+import { format } from 'date-fns';
 import { User, LeaveRequest, Holiday, LeaveBalance } from '@/lib/types';
 import { fmtRange, fmtDays, LEAVE_TYPE_LABEL } from '@/lib/leave-calendar';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
 import ApplyLeaveCard from './ApplyLeaveCard';
-import StaffingChart from './StaffingChart';
 import TeamCalendar from './TeamCalendar';
 import MonthlyLeaveTable from './MonthlyLeaveTable';
 
@@ -29,6 +28,7 @@ interface WorkforceOverviewProps {
   links: OverviewLinks;
   onNavigate: (view: string) => void;
   onRefreshData: () => void;
+  onMonthChange?: (m: Date) => void;
 }
 
 export function KpiCard({
@@ -81,6 +81,7 @@ export default function WorkforceOverview({
   links,
   onNavigate,
   onRefreshData,
+  onMonthChange,
 }: WorkforceOverviewProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -96,12 +97,6 @@ export default function WorkforceOverview({
       .filter((l) => l.status === 'PENDING')
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
-    const mStart = format(startOfMonth(month), 'yyyy-MM-dd');
-    const mEnd = format(endOfMonth(month), 'yyyy-MM-dd');
-    const inMonth = (l: LeaveRequest) => l.start_date.split('T')[0] <= mEnd && l.end_date.split('T')[0] >= mStart;
-    const pendingInMonth = leaves.filter((l) => l.status === 'PENDING' && inMonth(l)).length;
-    const lopInMonth = leaves.filter((l) => l.status === 'APPROVED' && l.leave_type === 'UNPAID' && inMonth(l)).length;
-
     const techs = staff.filter((e) => e.designation.toLowerCase().includes('technician'));
     const techsOut = new Set(outToday.filter((l) => !l.is_half_day).map((l) => l.employee_id));
     const techsIn = techs.filter((t) => !techsOut.has(t.employee_id)).length;
@@ -114,11 +109,8 @@ export default function WorkforceOverview({
       outToday,
       working: Math.max(0, staff.length - absentWeight),
       pending,
-      pendingInMonth,
-      lopInMonth,
-      exceptions: pendingInMonth + lopInMonth,
     };
-  }, [leaves, employees, month]);
+  }, [leaves, employees]);
 
   const decide = async (leave: LeaveRequest, action: 'APPROVE' | 'REJECT') => {
     let remarks = 'Approved from overview.';
@@ -151,7 +143,7 @@ export default function WorkforceOverview({
   return (
     <div className="space-y-5">
       {/* KPI row */}
-      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
         <KpiCard
           label="Pending requests"
           value={k.pending.length}
@@ -176,15 +168,6 @@ export default function WorkforceOverview({
           hint={k.outToday.length ? k.outToday.map((l) => l.employee_name.split(' ')[0] + (l.is_half_day ? ' (½)' : '')).join(', ') : 'Full attendance'}
           linkLabel="View employees"
           onClick={() => onNavigate(links.onLeave)}
-        />
-        <KpiCard
-          label="Payroll exceptions"
-          value={k.exceptions}
-          accent="amber"
-          pill={k.exceptions ? 'Pending' : undefined}
-          hint={`${k.pendingInMonth} unresolved · ${k.lopInMonth} unpaid (${format(month, 'MMM')})`}
-          linkLabel="Resolve"
-          onClick={() => onNavigate(k.pendingInMonth ? links.requests : links.payroll)}
         />
       </section>
 
@@ -272,13 +255,9 @@ export default function WorkforceOverview({
         )}
       </div>
 
-      {/* Staffing + Calendar */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <StaffingChart month={month} leaves={leaves} holidays={holidays} headcount={k.staff.length} staffIds={k.staffIds} />
-        <TeamCalendar month={month} leaves={leaves} holidays={holidays} employees={employees} />
-      </div>
+      <TeamCalendar month={month} onMonthChange={onMonthChange} leaves={leaves} holidays={holidays} employees={employees} />
 
-      <MonthlyLeaveTable month={month} leaves={leaves} employees={employees} holidays={holidays} />
+      <MonthlyLeaveTable month={month} onMonthChange={onMonthChange} leaves={leaves} employees={employees} holidays={holidays} />
     </div>
   );
 }

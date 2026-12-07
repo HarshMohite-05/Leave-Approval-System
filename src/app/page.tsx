@@ -10,7 +10,7 @@ import DirectorNotificationDrawer from '@/components/DirectorNotificationDrawer'
 import DailyDigestModal from '@/components/DailyDigestModal';
 import WorkforceOverview from '@/components/overview/WorkforceOverview';
 import EmployeeOverview from '@/components/overview/EmployeeOverview';
-import TeamCalendar from '@/components/overview/TeamCalendar';
+import TeamCalendarPage from '@/components/overview/TeamCalendarPage';
 import { User, LeaveBalance, LeaveRequest, Holiday } from '@/lib/types';
 import { addMonths, format, startOfMonth } from 'date-fns';
 import {
@@ -212,8 +212,8 @@ export default function Home() {
     INBOX: 'Review and decide leave requests from your team',
     LEAVE_APPROVALS: 'Review and decide leave requests from the team',
     ANALYTICS: 'Absence trends, patterns and capacity outlook',
-    ATTENDANCE: "Who's on leave this month, who's in today, and the next 7 days",
-    CALENDAR: "Who's on leave this month",
+    ATTENDANCE: 'Decide pending leave, spot cover gaps, and reach anyone who is away',
+    CALENDAR: 'Decide pending leave, spot cover gaps, and reach anyone who is away',
     ROSTER: 'Add, edit and remove employees',
     PAYROLL_HOLIDAYS: 'Company holidays and monthly payroll export',
     HOLIDAYS_PAYROLL: 'Company holidays and monthly payroll export',
@@ -296,11 +296,22 @@ export default function Home() {
             }
             onNavigate={navigate}
             onRefreshData={refreshAllData}
+            onMonthChange={setMonth}
           />
         );
       }
-      if (view === 'CALENDAR') {
-        return <TeamCalendar month={month} onMonthChange={setMonth} leaves={leaves} holidays={holidays} employees={employees} />;
+      if (view === 'CALENDAR' || view === 'ATTENDANCE') {
+        return (
+          <TeamCalendarPage
+            currentUser={currentUser}
+            month={month}
+            onMonthChange={setMonth}
+            leaves={leaves}
+            employees={employees}
+            holidays={holidays}
+            onRefreshData={refreshAllData}
+          />
+        );
       }
       if (role === 'ADMIN' && view === 'PERSONAL') {
         return (
@@ -333,7 +344,6 @@ export default function Home() {
     if (role === 'DIRECTOR') {
       return (
         <div className="space-y-5">
-          {view === 'ATTENDANCE' && <TeamCalendar month={month} onMonthChange={setMonth} leaves={leaves} holidays={holidays} employees={employees} />}
           <DirectorDashboard
             currentDirector={currentUser}
             leaves={leaves}

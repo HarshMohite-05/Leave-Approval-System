@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import LeaveAnalytics from './LeaveAnalytics';
 import LeaveHistory from './LeaveHistory';
+import PayrollMonthDownload from './PayrollMonthDownload';
 
 interface AdminDashboardProps {
   currentAdmin: User;
@@ -310,16 +311,11 @@ export default function AdminDashboard({
 
             <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-200 text-xs text-purple-900 space-y-1.5">
               <p>• Used by Admin for monthly payroll dispatch.</p>
-              <p>• Automatically includes all 6 Nirmaan WaterTech employees.</p>
+              <p>• Automatically includes all active Nirmaan WaterTech employees.</p>
               <p>• Calculates Loss of Pay (LOP) deductions automatically.</p>
             </div>
 
-            <a
-              href="/api/reports/payroll"
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all"
-            >
-              <Download className="w-4 h-4" /> Download Monthly Payroll CSV
-            </a>
+            <PayrollMonthDownload buttonClassName="bg-desk-teal hover:bg-desk-tealDark shadow-md" />
           </div>
 
           {/* Holiday Manager */}

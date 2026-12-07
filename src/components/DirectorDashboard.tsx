@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import LeaveAnalytics from './LeaveAnalytics';
 import LeaveHistory from './LeaveHistory';
+import PayrollMonthDownload from './PayrollMonthDownload';
 
 interface DirectorDashboardProps {
   currentDirector: User;
@@ -502,138 +503,6 @@ export default function DirectorDashboard({
         <LeaveAnalytics leaves={leaves} employees={employees} holidays={holidays} />
       )}
 
-      {/* TAB 2: LIVE ATTENDANCE & 7-DAY STRIP */}
-      {activeTab === 'ATTENDANCE' && (
-        <div className="space-y-6">
-          {/* Visual "Who's In / Who's Out" */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Working Today */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Working Today ({activeStaff.length - onLeaveToday.length} Staff)
-              </h3>
-              <div className="space-y-2">
-                {activeStaff
-                  .filter((s) => !onLeaveEmpIds.has(s.employee_id))
-                  .map((emp) => (
-                    <div
-                      key={emp.id}
-                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-8 h-8 flex-shrink-0 rounded-lg ${emp.avatar_color || 'bg-slate-700'} text-white font-bold flex items-center justify-center text-xs`}>
-                          {emp.name.charAt(0)}
-                        </div>
-                        <div>
-                          <p className="font-bold text-slate-900">{emp.name}</p>
-                          <p className="text-slate-500">{emp.designation} • {emp.employee_id}</p>
-                        </div>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] whitespace-nowrap flex-shrink-0">
-                        ON DUTY
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            {/* On Leave Today */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-purple-600" />
-                On Leave Today ({onLeaveToday.length} Staff)
-              </h3>
-              {onLeaveToday.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400">
-                  🎉 Full team attendance today! No approved leaves.
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {onLeaveToday.map((leave) => (
-                    <div
-                      key={leave.id}
-                      className="p-3 rounded-xl bg-purple-50/50 border border-purple-200 flex items-start sm:items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold text-slate-900">{leave.employee_name}</p>
-                        <p className="text-slate-500">{leave.designation} • {leave.employee_id}</p>
-                        <p className="text-[11px] text-purple-700 mt-1 italic">&ldquo;{leave.reason}&rdquo;</p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <span className="px-2 py-0.5 rounded bg-purple-200 text-purple-900 font-bold text-[10px]">
-                          {leave.leave_type}
-                        </span>
-                        <p className="text-[10px] text-slate-500 mt-1">Until {leave.end_date}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Upcoming 7-day calendar strip */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-sky-600" />
-              Upcoming 7-Day Staff Availability Strip
-            </h3>
-
-            <div className="overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
-            <div className="grid grid-cols-7 gap-2 min-w-[560px] sm:min-w-0">
-              {[0, 1, 2, 3, 4, 5, 6].map((offset) => {
-                const dayDate = new Date();
-                dayDate.setDate(dayDate.getDate() + offset);
-                const dayStr = dayDate.toISOString().split('T')[0];
-                const dayName = dayDate.toLocaleDateString('en-US', { weekday: 'short' });
-                const isSun = dayDate.getDay() === 0;
-
-                const dayLeaves = leaves.filter(
-                  (l) => l.status === 'APPROVED' && l.start_date <= dayStr && l.end_date >= dayStr
-                );
-
-                return (
-                  <div
-                    key={offset}
-                    className={`p-2 sm:p-3 rounded-xl border text-center text-xs ${
-                      offset === 0
-                        ? 'bg-sky-50 border-sky-300 ring-2 ring-sky-200'
-                        : isSun
-                        ? 'bg-slate-100/70 border-slate-200 text-slate-400'
-                        : 'bg-slate-50 border-slate-200'
-                    }`}
-                  >
-                    <div className="font-bold text-slate-700">{dayName}</div>
-                    <div className="text-xs text-slate-500 mb-2">{dayDate.getDate()}</div>
-
-                    {isSun ? (
-                      <span className="text-[10px] font-semibold text-slate-400">Sunday</span>
-                    ) : dayLeaves.length > 0 ? (
-                      <div className="space-y-1">
-                        <span className="inline-block px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">
-                          {dayLeaves.length} Out
-                        </span>
-                        {dayLeaves.map((l, i) => (
-                          <div key={i} className="text-[10px] truncate text-slate-700 font-medium">
-                            {l.employee_name.split(' ')[0]}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                        Full
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* TAB 3: EMPLOYEE DIRECTORY (DIRECTOR EXCLUSIVE ADD / DELETE) */}
       {activeTab === 'ROSTER' && (
         <div className="space-y-4">
@@ -916,16 +785,11 @@ export default function DirectorDashboard({
 
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-2">
               <p>✅ Generates standard HR & Payroll compliant CSV file.</p>
-              <p>✅ Includes all 6 Nirmaan WaterTech personnel with reporting structure.</p>
+              <p>✅ Includes all active Nirmaan WaterTech personnel with reporting structure.</p>
               <p>✅ Automatically breaks down Casual, Sick, and Loss of Pay (LOP) days.</p>
             </div>
 
-            <a
-              href="/api/reports/payroll"
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-desk-teal to-desk-navy2 hover:from-sky-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow transition-all"
-            >
-              <Download className="w-4 h-4" /> Download Current Month Payroll CSV
-            </a>
+            <PayrollMonthDownload buttonClassName="bg-gradient-to-r from-desk-teal to-desk-navy2 hover:opacity-90 shadow-glow" />
           </div>
 
           {/* Public Holidays Manager */}

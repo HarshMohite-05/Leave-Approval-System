@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { User, LeaveBalance, LeaveRequest } from '@/lib/types';
-import { format } from 'date-fns';
+import { endOfMonth, format } from 'date-fns';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const month = searchParams.get('month') || format(new Date(), 'yyyy-MM');
+    const requested = searchParams.get('month');
+    if (requested && !/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)) {
+      return NextResponse.json({ error: 'month must be in YYYY-MM format' }, { status: 400 });
+    }
+    const month = requested || format(new Date(), 'yyyy-MM');
+    const monthStart = `${month}-01`;
+    const monthEnd = format(endOfMonth(new Date(`${monthStart}T00:00:00`)), 'yyyy-MM-dd');
 
     const users = await db
       .prepare("SELECT * FROM users WHERE status = 'ACTIVE' ORDER BY role ASC, employee_id ASC")
@@ -22,14 +28,14 @@ export async function GET(req: NextRequest) {
       balanceMap.set(b.user_id, b);
     }
 
-    // Approved leaves in this month
+    // Approved leaves overlapping this month (including ones that start before and end after it)
     const leavesInMonth = await db
       .prepare(`
         SELECT * FROM leave_requests
         WHERE status = 'APPROVED'
-          AND (start_date LIKE ? OR end_date LIKE ?)
+          AND start_date <= ? AND end_date >= ?
       `)
-      .all(`${month}%`, `${month}%`) as LeaveRequest[];
+      .all(monthEnd, monthStart) as LeaveRequest[];
 
     // CSV Headers
     const headers = [

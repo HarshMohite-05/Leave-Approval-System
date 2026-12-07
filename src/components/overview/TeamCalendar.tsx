@@ -16,6 +16,11 @@ interface TeamCalendarProps {
   onMonthChange?: (m: Date) => void;
   title?: string;
   className?: string;
+  /** Controlled selected day (yyyy-MM-dd). Leave undefined to let the calendar manage it. */
+  selected?: string | null;
+  onSelect?: (day: string | null) => void;
+  /** Buttons shown next to each person in the day insight (approve, call, …). */
+  renderLeaveActions?: (leave: LeaveRequest, isPending: boolean) => React.ReactNode;
 }
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -29,14 +34,23 @@ const initialsOf = (n: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-export default function TeamCalendar({ month: monthProp, leaves, holidays, employees, onMonthChange, title = 'Team calendar', className = '' }: TeamCalendarProps) {
+export default function TeamCalendar({ month: monthProp, leaves, holidays, employees, onMonthChange, title = 'Team calendar', className = '', selected: selectedProp, onSelect, renderLeaveActions }: TeamCalendarProps) {
   const [month, setMonthState] = useState(() => startOfMonth(monthProp));
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedInternal, setSelectedInternal] = useState<string | null>(null);
+  const controlled = selectedProp !== undefined;
+  const selected = controlled ? selectedProp : selectedInternal;
+  const setSelected = (v: string | null | ((s: string | null) => string | null)) => {
+    const next = typeof v === 'function' ? v(selected) : v;
+    if (controlled) onSelect?.(next);
+    else setSelectedInternal(next);
+  };
 
   // Follow the page's month picker when it changes.
   useEffect(() => setMonthState(startOfMonth(monthProp)), [monthProp]);
   // A selected day belongs to the month it was picked in.
-  useEffect(() => setSelected((s) => (s && s.startsWith(format(month, 'yyyy-MM')) ? s : null)), [month]);
+  useEffect(() => {
+    if (!controlled) setSelectedInternal((s) => (s && s.startsWith(format(month, 'yyyy-MM')) ? s : null));
+  }, [month, controlled]);
 
   const setMonth = (m: Date) => {
     const v = startOfMonth(m);
@@ -75,11 +89,13 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
     const techs = staff.filter((e) => e.designation.toLowerCase().includes('technician'));
     const techsOut = new Set(out.filter((x) => x.weight === 1).map((x) => x.leave.employee_id));
     const techsIn = techs.filter((t) => !techsOut.has(t.employee_id)).length;
-    return { out, waiting, holiday, date, absent, isSunday: date.getDay() === 0, techs, techsIn };
+    const awayIds = new Set(out.filter((x) => x.weight === 1).map((x) => x.leave.employee_id));
+    const present = staff.filter((e) => !awayIds.has(e.employee_id));
+    return { out, waiting, holiday, date, absent, isSunday: date.getDay() === 0, techs, techsIn, present };
   }, [selected, data, staff]);
 
   const leaveLine = (x: LeaveDay, pendingRow = false) => (
-    <li key={x.leave.id} className="flex items-center gap-3 py-2 border-b border-desk-line/70 last:border-0">
+    <li key={x.leave.id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 py-2 border-b border-desk-line/70 last:border-0">
       <span
         className={`w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 ${
           pendingRow ? 'bg-amber-100 text-amber-800' : 'bg-desk-teal text-white'
@@ -100,6 +116,7 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
           {pendingRow ? 'Awaiting approval' : `${fmtDays(Number(x.leave.total_days))} day${Number(x.leave.total_days) === 1 ? '' : 's'} total`}
         </p>
       </div>
+      {renderLeaveActions && <div className="flex items-center gap-1.5 flex-shrink-0">{renderLeaveActions(x.leave, pendingRow)}</div>}
     </li>
   );
 
@@ -194,6 +211,26 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
             <p className="mt-3 text-sm font-semibold text-rose-700">No technician is available on this day.</p>
           )}
 
+          {!insight.holiday && !insight.isSunday && insight.present.length > 0 && (
+            <div className="mt-3">
+              <p className="text-xs font-semibold text-emerald-700 mb-1.5">Present ({fmtDays(Math.max(0, staff.length - insight.absent))})</p>
+              <div className="flex flex-wrap gap-1.5">
+                {insight.present.map((e) => {
+                  const half = insight.out.find((x) => x.leave.employee_id === e.employee_id);
+                  return (
+                    <span key={e.id} className="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-xs font-medium text-desk-ink">
+                      {e.name}
+                      <span className="text-slate-500"> · {e.designation}</span>
+                      {half && <span className="text-amber-700 font-semibold"> · half day</span>}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {insight.out.length + insight.waiting.length > 0 && (
+            <p className="mt-3 text-xs font-semibold text-rose-700">Absent / requested</p>
+          )}
           {insight.out.length + insight.waiting.length > 0 ? (
             <ul className="mt-3 rounded-lg bg-white px-3">
               {insight.out.map((x) => leaveLine(x))}
@@ -221,7 +258,7 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
             const border = `border-t border-desk-line/70 ${i % 7 !== 6 ? 'border-r' : ''}`;
             if (!inMonth)
               return (
-                <div key={i} className={`min-h-[56px] sm:min-h-[92px] p-1.5 bg-slate-50/60 text-xs text-slate-300 ${border}`}>
+                <div key={i} className={`min-h-[64px] sm:min-h-[104px] p-1.5 bg-slate-50/60 text-xs text-slate-300 ${border}`}>
                   {d.getDate()}
                 </div>
               );
@@ -231,14 +268,14 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
             const isSun = d.getDay() === 0;
             const isSel = selected === key;
             const all = [...out.map((x) => ({ x, pending: false })), ...waiting.map((x) => ({ x, pending: true }))];
-            const shown = all.slice(0, 2);
+            const shown = all.slice(0, staff.length ? 1 : 2);
             return (
               <button
                 key={i}
                 onClick={() => setSelected(isSel ? null : key)}
                 aria-pressed={isSel}
                 aria-label={`${format(d, 'EEEE d MMMM')}: ${holiday ? `holiday, ${holiday}` : all.length ? `${out.length} on leave, ${waiting.length} pending` : 'no leave'}`}
-                className={`relative min-h-[56px] sm:min-h-[92px] p-1.5 text-left align-top flex flex-col gap-1 transition-colors ${border} ${
+                className={`relative min-h-[64px] sm:min-h-[104px] p-1.5 text-left align-top flex flex-col gap-1 transition-colors ${border} ${
                   isSel
                     ? 'bg-desk-tealSoft ring-2 ring-inset ring-desk-teal'
                     : holiday
@@ -258,6 +295,24 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
                   {d.getDate()}
                 </span>
                 {holiday && <span className="hidden sm:block text-[10px] leading-tight font-semibold text-amber-800 truncate">{holiday}</span>}
+                {/* Present / absent counts on working days */}
+                {staff.length > 0 && !holiday && !isSun && (() => {
+                  const away = out.reduce((s, x) => s + x.weight, 0);
+                  return (
+                    <span className="flex flex-col leading-tight text-[10px] sm:text-[11px] font-semibold tabular-nums">
+                      <span className="text-emerald-700">
+                        {fmtDays(Math.max(0, staff.length - away))}
+                        <span className="hidden sm:inline font-medium"> present</span>
+                        <span className="sm:hidden">P</span>
+                      </span>
+                      <span className={away > 0 ? 'text-rose-600' : 'text-slate-400'}>
+                        {fmtDays(away)}
+                        <span className="hidden sm:inline font-medium"> absent</span>
+                        <span className="sm:hidden">A</span>
+                      </span>
+                    </span>
+                  );
+                })()}
                 {/* Names on larger screens */}
                 <span className="hidden sm:flex flex-col gap-0.5 w-full">
                   {shown.map(({ x, pending }) => (
@@ -271,10 +326,10 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
                       {x.weight === 0.5 ? ' ½' : ''}
                     </span>
                   ))}
-                  {all.length > 2 && <span className="text-[10px] font-semibold text-desk-teal">+{all.length - 2} more</span>}
+                  {all.length > shown.length && <span className="text-[10px] font-semibold text-desk-teal">+{all.length - shown.length} more</span>}
                 </span>
                 {/* Dots on phones */}
-                {all.length > 0 && (
+                {all.length > 0 && !staff.length && (
                   <span className="sm:hidden flex gap-0.5 flex-wrap">
                     {all.slice(0, 3).map(({ x, pending }) => (
                       <span key={x.leave.id} className={`w-1.5 h-1.5 rounded-full ${pending ? 'bg-amber-500' : 'bg-desk-teal'}`} />
@@ -288,7 +343,7 @@ export default function TeamCalendar({ month: monthProp, leaves, holidays, emplo
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-slate-600">
-        <span className="text-slate-500">Click a day to see who is away.</span>
+        <span className="text-slate-500">Click a day for who is present and absent.</span>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="flex items-center gap-1.5"><span className="w-4 h-3 rounded-sm bg-desk-teal" /> Approved leave</span>
           <span className="flex items-center gap-1.5"><span className="w-4 h-3 rounded-sm bg-amber-100 border border-dashed border-amber-300" /> Pending</span>
