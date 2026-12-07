@@ -39,6 +39,7 @@ export function KpiCard({
   linkLabel,
   onClick,
   hint,
+  compact = false,
 }: {
   label: string;
   value: React.ReactNode;
@@ -47,27 +48,33 @@ export function KpiCard({
   linkLabel?: string;
   onClick?: () => void;
   hint?: string;
+  /** Three-across on phones: smaller text, hint/link only from sm up, whole card tappable. */
+  compact?: boolean;
 }) {
+  const bar = accent === 'amber' ? 'before:bg-desk-amber' : 'before:bg-desk-teal';
+  const clickable = !!onClick;
+  const Wrapper = clickable ? 'button' : 'div';
   return (
-    <div
-      className={`relative rounded-2xl border border-desk-line bg-white pl-6 pr-4 py-4 overflow-hidden min-w-0 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${
-        accent === 'amber' ? 'before:bg-desk-amber' : 'before:bg-desk-teal'
-      }`}
+    <Wrapper
+      {...(clickable ? { type: 'button' as const, onClick } : {})}
+      className={`relative block w-full text-left rounded-2xl border border-desk-line bg-white overflow-hidden min-w-0 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${bar} ${
+        compact ? 'pl-4 pr-2 py-3 sm:pl-6 sm:pr-4 sm:py-4' : 'pl-6 pr-4 py-4'
+      } ${clickable ? 'transition-shadow hover:shadow-md active:bg-desk-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-desk-teal/40' : ''}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-base sm:text-lg font-semibold text-desk-ink leading-tight">{label}</p>
-      </div>
+      <p className={`font-semibold text-desk-ink leading-tight ${compact ? 'text-xs sm:text-lg' : 'text-base sm:text-lg'}`}>{label}</p>
       <div className="flex items-center justify-between gap-2 mt-1">
-        <p className="text-4xl font-extrabold text-desk-ink leading-none">{value}</p>
-        {pill && <span className="px-2.5 py-1 rounded-lg bg-desk-amberSoft text-amber-900 text-xs font-semibold">{pill}</span>}
+        <p className={`font-extrabold text-desk-ink leading-none ${compact ? 'text-2xl sm:text-4xl' : 'text-4xl'}`}>{value}</p>
+        {pill && (
+          <span className={`px-2.5 py-1 rounded-lg bg-desk-amberSoft text-amber-900 text-xs font-semibold ${compact ? 'hidden sm:inline' : ''}`}>{pill}</span>
+        )}
       </div>
-      {hint && <p className="text-xs text-slate-500 mt-1.5 truncate">{hint}</p>}
-      {linkLabel && onClick && (
-        <button onClick={onClick} className="mt-2 text-desk-teal font-semibold text-[15px] inline-flex items-center gap-1.5 hover:underline">
+      {hint && <p className={`text-xs text-slate-500 mt-1.5 ${compact ? 'hidden sm:block truncate' : 'sm:truncate'}`}>{hint}</p>}
+      {linkLabel && clickable && (
+        <span className={`mt-2 text-desk-teal font-semibold text-[15px] items-center gap-1.5 ${compact ? 'hidden sm:inline-flex' : 'inline-flex'}`}>
           {linkLabel} <ArrowRight className="w-4 h-4" />
-        </button>
+        </span>
       )}
-    </div>
+    </Wrapper>
   );
 }
 
@@ -143,9 +150,10 @@ export default function WorkforceOverview({
   return (
     <div className="space-y-5">
       {/* KPI row */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+      <section className="grid grid-cols-3 gap-2 sm:gap-5">
         <KpiCard
           label="Pending requests"
+          compact
           value={k.pending.length}
           accent="amber"
           pill={k.pending.length ? 'Pending' : undefined}
@@ -155,6 +163,7 @@ export default function WorkforceOverview({
         />
         <KpiCard
           label="Working today"
+          compact
           value={fmtCount(k.working)}
           accent="teal"
           hint={`of ${k.staff.length} staff${k.techs.length ? ` · technicians ${k.techsIn}/${k.techs.length}${k.techsIn === 0 ? ' ⚠' : ''}` : ''}`}
@@ -163,6 +172,7 @@ export default function WorkforceOverview({
         />
         <KpiCard
           label="On leave today"
+          compact
           value={k.outToday.length}
           accent="teal"
           hint={k.outToday.length ? k.outToday.map((l) => l.employee_name.split(' ')[0] + (l.is_half_day ? ' (½)' : '')).join(', ') : 'Full attendance'}

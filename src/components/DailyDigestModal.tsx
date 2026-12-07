@@ -13,17 +13,22 @@ interface DailyDigestModalProps {
 export default function DailyDigestModal({ isOpen, onClose, onActionClick }: DailyDigestModalProps) {
   const [digest, setDigest] = useState<DailyDigest | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchDigest = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const res = await fetch('/api/cron/daily-digest');
-      const data = await res.json();
-      if (data.success) {
+      const res = await fetch('/api/cron/daily-digest', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setDigest(data.digest);
+      } else {
+        setLoadError(data.error || `The server returned an error (${res.status}).`);
       }
     } catch (err) {
       console.error('Failed to load digest:', err);
+      setLoadError("Couldn't reach the server. Check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -275,7 +280,16 @@ export default function DailyDigestModal({ isOpen, onClose, onActionClick }: Dai
               </div>
             </>
           ) : (
-            <p className="text-sm text-center text-slate-500 py-10">Unable to load daily digest data.</p>
+            <div className="text-center py-10 space-y-3">
+              <p className="text-sm font-semibold text-slate-700">Unable to load the daily digest.</p>
+              {loadError && <p className="text-xs text-slate-500">{loadError}</p>}
+              <button
+                onClick={fetchDigest}
+                className="px-4 py-2 rounded-lg bg-desk-teal hover:bg-desk-tealDark text-white text-sm font-semibold"
+              >
+                Try again
+              </button>
+            </div>
           )}
         </div>
 

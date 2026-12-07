@@ -428,12 +428,12 @@ export default function TeamCalendarPage({
       {/* Next 7 days */}
       <section className={card}>
         <h2 className="text-lg font-bold text-desk-ink mb-3">Next 7 days</h2>
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+        <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scroll-px-4 -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-7 sm:overflow-visible">
           {week.map((w) => (
             <button
               key={w.day}
               onClick={() => jumpTo(w.day)}
-              className={`rounded-xl border p-2.5 text-left transition-colors ${
+              className={`flex-shrink-0 w-[30%] min-w-[104px] sm:w-auto sm:min-w-0 snap-start rounded-xl border p-2.5 text-left transition-colors ${
                 selected === w.day ? 'border-desk-teal ring-2 ring-desk-teal/30' : 'border-desk-line hover:border-desk-teal'
               } ${!w.working ? 'bg-slate-50' : w.risk?.kind === 'NO_TECH' ? 'bg-rose-50' : 'bg-white'}`}
             >

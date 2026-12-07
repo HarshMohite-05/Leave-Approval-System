@@ -129,6 +129,93 @@ export default function MonthlyLeaveTable({ month: monthProp, leaves, employees,
     ? visible.reduce((s, r) => s + r.paid + r.unpaid, 0) / (visible.length * visible[0].scheduled)
     : 0;
 
+  const renderDetail = (r: Row) => {
+    const absentDates = new Map(r.absences.map((d) => [d.date, d]));
+    const pendingDates = new Map(r.pending.map((d) => [d.date, d]));
+    return (
+      <>
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <p className="font-semibold text-desk-ink">
+        {r.emp.name.split(' ')[0]}&rsquo;s attendance · {format(month, 'MMMM yyyy')}
+        <span className={`ml-2 text-sm font-normal ${rateTone(r.rate)}`}>
+          {fmtPct(r.rate)} absent ({fmtDays(r.paid + r.unpaid)} of {r.scheduled} days)
+        </span>
+      </p>
+      <button
+        onClick={() => download([r], slug(r))}
+        className="h-9 px-3 rounded-lg border border-desk-teal text-desk-teal text-sm font-semibold flex items-center gap-1.5 hover:bg-white"
+      >
+        <Download className="w-4 h-4" /> Download {r.emp.name.split(' ')[0]}&rsquo;s payroll
+      </button>
+    </div>
+
+    {/* Day strip: every day of the month */}
+    <div className="grid grid-cols-7 sm:grid-cols-[repeat(16,minmax(0,1fr))] lg:grid-cols-[repeat(31,minmax(0,1fr))] gap-1 mb-3">
+      {monthDays.map((d) => {
+        const k = ymd(d);
+        const off = d.getDay() === 0 || holidaySet.has(k);
+        const a = absentDates.get(k);
+        const p = pendingDates.get(k);
+        const title = a ? `Absent — ${dayLabel(a)}` : p ? `Pending — ${dayLabel(p)}` : off ? 'Off (Sunday / holiday)' : 'Present';
+        return (
+          <div
+            key={k}
+            title={`${format(d, 'EEE d MMM')}: ${title}`}
+            className={`h-10 rounded-md flex flex-col items-center justify-center text-[11px] leading-tight tabular-nums ${
+              a
+                ? a.leave.leave_type === 'UNPAID'
+                  ? 'bg-rose-600 text-white font-bold'
+                  : 'bg-desk-teal text-white font-bold'
+                : p
+                ? 'bg-amber-100 text-amber-900 border border-dashed border-amber-400'
+                : off
+                ? 'bg-slate-100 text-slate-400'
+                : 'bg-white text-desk-ink border border-desk-line'
+            }`}
+          >
+            <span className="text-[9px] opacity-70">{format(d, 'EEEEE')}</span>
+            {d.getDate()}
+            {a?.weight === 0.5 && <span className="sr-only">half day</span>}
+          </div>
+        );
+      })}
+    </div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 mb-3">
+      <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-desk-teal" /> Paid leave</span>
+      <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-rose-600" /> Unpaid leave</span>
+      <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-amber-100 border border-dashed border-amber-400" /> Pending</span>
+      <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-slate-100" /> Sunday / holiday</span>
+      <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-white border border-desk-line" /> Present</span>
+    </div>
+
+    {r.absences.length === 0 && r.pending.length === 0 ? (
+      <p className="flex items-center gap-2 text-sm text-slate-600">
+        <CalendarX2 className="w-4 h-4 text-desk-teal" /> No absences this month — present on all {r.scheduled} working days.
+      </p>
+    ) : (
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {r.absences.map((d) => (
+          <li key={d.date + d.leave.id} className="rounded-lg bg-white border border-desk-line px-3 py-2">
+            <p className="font-semibold text-desk-ink">{format(new Date(d.date + 'T00:00:00'), 'EEEE, d MMM')}</p>
+            <p className={`text-xs ${d.leave.leave_type === 'UNPAID' ? 'text-rose-700 font-semibold' : 'text-slate-600'}`}>
+              Absent · {LEAVE_TYPE_LABEL[d.leave.leave_type]}
+              {d.weight === 0.5 ? ` · ${d.leave.half_day_period === 'SECOND_HALF' ? 'second' : 'first'} half` : ' · full day'}
+            </p>
+            {d.leave.reason && <p className="text-xs text-slate-500 truncate">“{d.leave.reason}”</p>}
+          </li>
+        ))}
+        {r.pending.map((d) => (
+          <li key={'p' + d.date + d.leave.id} className="rounded-lg bg-amber-50 border border-dashed border-amber-300 px-3 py-2">
+            <p className="font-semibold text-desk-ink">{format(new Date(d.date + 'T00:00:00'), 'EEEE, d MMM')}</p>
+            <p className="text-xs text-amber-800 font-semibold">Pending approval · {LEAVE_TYPE_LABEL[d.leave.leave_type]}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+      </>
+    );
+  };
+
   return (
     <section className="rounded-2xl border border-desk-line bg-white p-5 sm:p-6">
       <div className="flex flex-col xl:flex-row xl:items-center gap-3 mb-4">
@@ -216,7 +303,61 @@ export default function MonthlyLeaveTable({ month: monthProp, leaves, employees,
         </div>
       </div>
 
-      <div className="overflow-x-auto -mx-5 sm:mx-0">
+      {/* Phones: one card per employee */}
+      <ul className="md:hidden space-y-2">
+        {visible.map((r) => {
+          const isOpen = open === r.emp.employee_id;
+          return (
+            <li key={r.emp.id} className={`rounded-xl border ${isOpen ? 'border-desk-teal/50 bg-desk-tealSoft/30' : 'border-desk-line'}`}>
+              <div className="flex items-start gap-3 p-3">
+                <input
+                  type="checkbox"
+                  checked={picked.has(r.emp.employee_id)}
+                  onChange={() => toggle(r.emp.employee_id)}
+                  aria-label={`Select ${r.emp.name}`}
+                  className="mt-1 w-4 h-4 accent-desk-teal flex-shrink-0"
+                />
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : r.emp.employee_id)}
+                  aria-expanded={isOpen}
+                  className="flex-1 min-w-0 text-left"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-desk-ink truncate">{r.emp.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{r.emp.designation} · {r.emp.employee_id}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <span className={`tabular-nums font-bold ${rateTone(r.rate)}`}>{fmtPct(r.rate)}</span>
+                      <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-desk-teal' : ''}`} />
+                    </div>
+                  </div>
+                  <span className="block mt-2 h-1.5 rounded-full bg-desk-sand overflow-hidden">
+                    <span className={`block h-full rounded-full ${rateBar(r.rate)}`} style={{ width: `${Math.min(100, r.rate * 100)}%` }} />
+                  </span>
+                  <dl className="mt-2 grid grid-cols-4 gap-1 text-center">
+                    {[
+                      ['Sched.', String(r.scheduled), ''],
+                      ['Worked', fmtDays(r.worked), ''],
+                      ['Paid', fmtDays(r.paid), ''],
+                      ['Unpaid', fmtDays(r.unpaid), r.unpaid > 0 ? 'text-rose-700' : ''],
+                    ].map(([k, v, tone]) => (
+                      <div key={k} className="rounded-md bg-desk-cream py-1">
+                        <dt className="text-[10px] uppercase tracking-wide text-slate-500">{k}</dt>
+                        <dd className={`text-sm font-bold tabular-nums text-desk-ink ${tone}`}>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </button>
+              </div>
+              {isOpen && <div className="border-t border-desk-line px-3 py-3">{renderDetail(r)}</div>}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-[780px] text-[15px]">
           <thead>
             <tr className="bg-desk-sand text-desk-ink">
@@ -243,8 +384,6 @@ export default function MonthlyLeaveTable({ month: monthProp, leaves, employees,
           <tbody>
             {visible.map((r) => {
               const isOpen = open === r.emp.employee_id;
-              const absentDates = new Map(r.absences.map((d) => [d.date, d]));
-              const pendingDates = new Map(r.pending.map((d) => [d.date, d]));
               return (
                 <Fragment key={r.emp.id}>
                   <tr
@@ -286,84 +425,7 @@ export default function MonthlyLeaveTable({ month: monthProp, leaves, employees,
                   {isOpen && (
                     <tr className="border-b border-desk-line/80 bg-desk-tealSoft/30">
                       <td colSpan={8} className="px-4 sm:px-6 py-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                          <p className="font-semibold text-desk-ink">
-                            {r.emp.name.split(' ')[0]}&rsquo;s attendance · {format(month, 'MMMM yyyy')}
-                            <span className={`ml-2 text-sm font-normal ${rateTone(r.rate)}`}>
-                              {fmtPct(r.rate)} absent ({fmtDays(r.paid + r.unpaid)} of {r.scheduled} days)
-                            </span>
-                          </p>
-                          <button
-                            onClick={() => download([r], slug(r))}
-                            className="h-9 px-3 rounded-lg border border-desk-teal text-desk-teal text-sm font-semibold flex items-center gap-1.5 hover:bg-white"
-                          >
-                            <Download className="w-4 h-4" /> Download {r.emp.name.split(' ')[0]}&rsquo;s payroll
-                          </button>
-                        </div>
-
-                        {/* Day strip: every day of the month */}
-                        <div className="grid grid-cols-7 sm:grid-cols-[repeat(16,minmax(0,1fr))] lg:grid-cols-[repeat(31,minmax(0,1fr))] gap-1 mb-3">
-                          {monthDays.map((d) => {
-                            const k = ymd(d);
-                            const off = d.getDay() === 0 || holidaySet.has(k);
-                            const a = absentDates.get(k);
-                            const p = pendingDates.get(k);
-                            const title = a ? `Absent — ${dayLabel(a)}` : p ? `Pending — ${dayLabel(p)}` : off ? 'Off (Sunday / holiday)' : 'Present';
-                            return (
-                              <div
-                                key={k}
-                                title={`${format(d, 'EEE d MMM')}: ${title}`}
-                                className={`h-10 rounded-md flex flex-col items-center justify-center text-[11px] leading-tight tabular-nums ${
-                                  a
-                                    ? a.leave.leave_type === 'UNPAID'
-                                      ? 'bg-rose-600 text-white font-bold'
-                                      : 'bg-desk-teal text-white font-bold'
-                                    : p
-                                    ? 'bg-amber-100 text-amber-900 border border-dashed border-amber-400'
-                                    : off
-                                    ? 'bg-slate-100 text-slate-400'
-                                    : 'bg-white text-desk-ink border border-desk-line'
-                                }`}
-                              >
-                                <span className="text-[9px] opacity-70">{format(d, 'EEEEE')}</span>
-                                {d.getDate()}
-                                {a?.weight === 0.5 && <span className="sr-only">half day</span>}
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 mb-3">
-                          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-desk-teal" /> Paid leave</span>
-                          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-rose-600" /> Unpaid leave</span>
-                          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-amber-100 border border-dashed border-amber-400" /> Pending</span>
-                          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-slate-100" /> Sunday / holiday</span>
-                          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-white border border-desk-line" /> Present</span>
-                        </div>
-
-                        {r.absences.length === 0 && r.pending.length === 0 ? (
-                          <p className="flex items-center gap-2 text-sm text-slate-600">
-                            <CalendarX2 className="w-4 h-4 text-desk-teal" /> No absences this month — present on all {r.scheduled} working days.
-                          </p>
-                        ) : (
-                          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                            {r.absences.map((d) => (
-                              <li key={d.date + d.leave.id} className="rounded-lg bg-white border border-desk-line px-3 py-2">
-                                <p className="font-semibold text-desk-ink">{format(new Date(d.date + 'T00:00:00'), 'EEEE, d MMM')}</p>
-                                <p className={`text-xs ${d.leave.leave_type === 'UNPAID' ? 'text-rose-700 font-semibold' : 'text-slate-600'}`}>
-                                  Absent · {LEAVE_TYPE_LABEL[d.leave.leave_type]}
-                                  {d.weight === 0.5 ? ` · ${d.leave.half_day_period === 'SECOND_HALF' ? 'second' : 'first'} half` : ' · full day'}
-                                </p>
-                                {d.leave.reason && <p className="text-xs text-slate-500 truncate">“{d.leave.reason}”</p>}
-                              </li>
-                            ))}
-                            {r.pending.map((d) => (
-                              <li key={'p' + d.date + d.leave.id} className="rounded-lg bg-amber-50 border border-dashed border-amber-300 px-3 py-2">
-                                <p className="font-semibold text-desk-ink">{format(new Date(d.date + 'T00:00:00'), 'EEEE, d MMM')}</p>
-                                <p className="text-xs text-amber-800 font-semibold">Pending approval · {LEAVE_TYPE_LABEL[d.leave.leave_type]}</p>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                        {renderDetail(r)}
                       </td>
                     </tr>
                   )}
@@ -379,7 +441,7 @@ export default function MonthlyLeaveTable({ month: monthProp, leaves, employees,
         <span className="text-slate-500"> · under 10% is healthy, 10–20% worth watching, 20%+ high</span>
       </p>
       <p className="mt-1 text-xs text-slate-500">
-        Click an employee to see the dates they were absent. Scheduled days exclude Sundays and company holidays; approved leave later in the month is counted as planned.
+        Tap an employee to see the dates they were absent. Scheduled days exclude Sundays and company holidays; approved leave later in the month is counted as planned.
       </p>
     </section>
   );

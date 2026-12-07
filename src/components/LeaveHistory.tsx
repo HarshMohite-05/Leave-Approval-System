@@ -207,6 +207,17 @@ export default function LeaveHistory({ leaves, employees, onDelete }: LeaveHisto
       <div className="bg-white px-3 py-2.5 rounded-2xl border border-desk-line shadow-sm flex flex-col sm:flex-row sm:items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-slate-500 sm:mr-1">Months</span>
         <MonthRangePicker value={range} onChange={setRange} />
+        {range ? (
+          <button
+            type="button"
+            onClick={() => setRange(null)}
+            className="self-start sm:self-auto h-9 px-3 rounded-lg text-sm font-semibold text-desk-teal hover:bg-desk-tealSoft"
+          >
+            Clear · show all time
+          </button>
+        ) : (
+          <span className="text-xs text-slate-500">Showing all time. Pick months to narrow it down.</span>
+        )}
       </div>
 
       {/* Selected employee profile */}

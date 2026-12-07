@@ -63,18 +63,20 @@ export default function MonthRangePicker({ value, onChange, className = '' }: Mo
   };
 
   const input =
-    'h-9 px-2 rounded-lg border border-desk-line bg-white text-sm font-semibold text-desk-ink focus:outline-none focus:ring-2 focus:ring-desk-teal/40 min-w-0';
+    'h-10 w-full min-w-0 px-2 rounded-lg border border-desk-line bg-white text-sm font-semibold text-desk-ink focus:outline-none focus:ring-2 focus:ring-desk-teal/40';
+  const caption = 'block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1';
 
   return (
-    <div className={`flex flex-col sm:flex-row sm:items-center gap-2 ${className}`}>
-      <div className="flex items-center gap-1.5">
-        <CalendarRange className="w-4 h-4 text-desk-teal flex-shrink-0" aria-hidden />
-        <label className="sr-only" htmlFor="range-from">From month</label>
+    <div className={`flex items-end gap-2 w-full sm:w-auto ${className}`}>
+      <CalendarRange className="hidden sm:block w-4 h-4 mb-3 text-desk-teal flex-shrink-0" aria-hidden />
+      <label className="flex-1 min-w-0 sm:w-44 sm:flex-none" htmlFor="range-from">
+        <span className={caption}>From</span>
         <input id="range-from" type="month" value={value?.from ?? ''} onChange={(e) => setFrom(e.target.value)} className={input} />
-        <span className="text-slate-400 text-sm">to</span>
-        <label className="sr-only" htmlFor="range-to">To month</label>
+      </label>
+      <label className="flex-1 min-w-0 sm:w-44 sm:flex-none" htmlFor="range-to">
+        <span className={caption}>To</span>
         <input id="range-to" type="month" value={value?.to ?? ''} min={value?.from} onChange={(e) => setTo(e.target.value)} className={input} />
-      </div>
+      </label>
     </div>
   );
 }

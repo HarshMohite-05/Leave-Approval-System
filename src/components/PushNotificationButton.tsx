@@ -20,7 +20,7 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [testLoading, setTestLoading] = useState(false);
-  const [testResult, setTestResult] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     const supported = isPushSupported();
@@ -63,14 +63,15 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setTestResult(data.message || 'Push alert sent to your device!');
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setTestResult({ ok: true, text: data.message || 'Push alert sent to your device!' });
       } else {
-        setTestResult(`Error: ${data.error}`);
+        setTestResult({ ok: false, text: data.error || `The server returned an error (${res.status}). Please try again.` });
       }
-    } catch (err: any) {
-      setTestResult(`Error: ${err.message}`);
+    } catch {
+      // fetch() only throws when the request never reached the server (offline, server restarting…)
+      setTestResult({ ok: false, text: "Couldn't reach the server. Check your internet connection and try again." });
     } finally {
       setTestLoading(false);
     }
@@ -149,8 +150,13 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
             </div>
 
             {testResult && (
-              <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-800 leading-relaxed">
-                {testResult}
+              <div
+                role="status"
+                className={`p-2.5 rounded-xl border text-xs leading-relaxed ${
+                  testResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+                }`}
+              >
+                {testResult.text}
               </div>
             )}
 
