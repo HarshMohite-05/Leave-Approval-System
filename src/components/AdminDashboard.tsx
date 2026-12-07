@@ -26,6 +26,7 @@ import {
 import LeaveAnalytics from './LeaveAnalytics';
 import LeaveHistory from './LeaveHistory';
 import PayrollMonthDownload from './PayrollMonthDownload';
+import RemindDirectorsButton from './RemindDirectorsButton';
 
 interface AdminDashboardProps {
   currentAdmin: User;
@@ -53,13 +54,6 @@ export default function AdminDashboard({
   activeTab,
 }: AdminDashboardProps) {
 
-  // Leave Action Modal (Approve / Reject)
-  const [remarksModalOpen, setRemarksModalOpen] = useState(false);
-  const [selectedLeaveForAction, setSelectedLeaveForAction] = useState<LeaveRequest | null>(null);
-  const [pendingActionType, setPendingActionType] = useState<'APPROVE' | 'REJECT' | null>(null);
-  const [actionRemarks, setActionRemarks] = useState('');
-  const [actionLoading, setActionLoading] = useState(false);
-
   // Add Holiday modal for Admin
   const [addHolidayOpen, setAddHolidayOpen] = useState(false);
   const [holidayForm, setHolidayForm] = useState({ name: '', date: '', is_optional: false });
@@ -70,44 +64,6 @@ export default function AdminDashboard({
   const pendingLeaves = allLeaves.filter((l) => l.status === 'PENDING');
   const approvedLeaves = allLeaves.filter((l) => l.status === 'APPROVED');
   const rejectedLeaves = allLeaves.filter((l) => l.status === 'REJECTED');
-
-  const handleOpenActionModal = (leave: LeaveRequest, action: 'APPROVE' | 'REJECT') => {
-    setSelectedLeaveForAction(leave);
-    setPendingActionType(action);
-    setActionRemarks(action === 'APPROVE' ? 'Approved by Admin Desk.' : 'Rejected by Admin Desk.');
-    setRemarksModalOpen(true);
-  };
-
-  const handleExecuteAction = async () => {
-    if (!selectedLeaveForAction || !pendingActionType) return;
-    setActionLoading(true);
-
-    try {
-      const res = await fetch(`/api/leaves/${selectedLeaveForAction.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: pendingActionType,
-          actor_id: currentAdmin.id,
-          remarks: actionRemarks.trim(),
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || 'Failed to process request');
-      } else {
-        setRemarksModalOpen(false);
-        setSelectedLeaveForAction(null);
-        setPendingActionType(null);
-        onRefreshData();
-      }
-    } catch (err: any) {
-      alert(err.message || 'Error executing action');
-    } finally {
-      setActionLoading(false);
-    }
-  };
 
   const handleAddHoliday = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,7 +111,7 @@ export default function AdminDashboard({
                   </span>
                 </h4>
                 <p>
-                  When anyone submits a leave request, or when Admin/Director decides, instantaneous notifications are synchronized to:
+                  When anyone submits a leave request, or when a Director decides, instantaneous notifications are synchronized to:
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px] text-slate-800">
                   <span className="px-2 py-0.5 rounded bg-white border border-slate-200">1. Applicant Employee</span>
@@ -173,13 +129,13 @@ export default function AdminDashboard({
               <div>
                 <h3 className="font-bold text-base text-slate-900 flex items-center gap-2 flex-wrap">
                   <Clock className="w-4 h-4 text-amber-500" />
-                  Pending Approvals Queue
+                  Waiting for Director approval
                   <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
                     {pendingLeaves.length} Awaiting Decision
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Admin authorization updates balances immediately and triggers synchronized real-time notifications.
+                  Only the Directors can approve or reject leave. Use “Remind Directors” to send them an in-app and push reminder (once an hour per request).
                 </p>
               </div>
             </div>
@@ -188,7 +144,7 @@ export default function AdminDashboard({
               <div className="p-10 text-center text-slate-400 text-xs">
                 <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-400 mb-2 opacity-80" />
                 <p className="font-bold text-slate-700 text-sm">All caught up!</p>
-                <p className="mt-1">No pending leave applications requiring approval.</p>
+                <p className="mt-1">No leave requests are waiting for the Directors.</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -255,24 +211,12 @@ export default function AdminDashboard({
                           )}
                         </div>
 
-                        {/* Action Buttons for Admin */}
-                        <div className="flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto lg:self-center flex-shrink-0">
-                          <button
-                            onClick={() => handleOpenActionModal(leave, 'APPROVE')}
-                            className="flex-1 lg:flex-none justify-center px-4 py-2.5 lg:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all whitespace-nowrap"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                            Approve Leave
-                          </button>
-
-                          <button
-                            onClick={() => handleOpenActionModal(leave, 'REJECT')}
-                            className="flex-1 lg:flex-none justify-center px-3.5 py-2.5 lg:py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold text-xs flex items-center gap-1.5 transition-all whitespace-nowrap"
-                          >
-                            <XCircle className="w-4 h-4" />
-                            Reject Request
-                          </button>
-                        </div>
+                        {/* Directors decide; Admin can only remind them */}
+                        <RemindDirectorsButton
+                          leaveId={leave.id}
+                          callerId={currentAdmin.id}
+                          className="w-full lg:w-auto lg:self-center flex-shrink-0"
+                        />
                       </div>
                     </div>
                   );
@@ -366,100 +310,6 @@ export default function AdminDashboard({
           holidays={holidays}
           onRefreshData={onRefreshData}
         />
-      )}
-
-      {/* Modal: Approve / Reject Decision with Email Dispatch Preview */}
-      {remarksModalOpen && selectedLeaveForAction && pendingActionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="modal-panel bg-white rounded-3xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`p-2 rounded-xl text-white ${
-                    pendingActionType === 'APPROVE' ? 'bg-emerald-600' : 'bg-rose-600'
-                  }`}
-                >
-                  {pendingActionType === 'APPROVE' ? (
-                    <CheckCircle2 className="w-5 h-5" />
-                  ) : (
-                    <XCircle className="w-5 h-5" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-slate-900">
-                    {pendingActionType === 'APPROVE' ? 'Authorize Leave Request' : 'Reject Leave Request'}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {selectedLeaveForAction.employee_name} ({selectedLeaveForAction.employee_id})
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setRemarksModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-3 bg-purple-50/70 border border-purple-200 rounded-2xl text-xs text-purple-900 space-y-1">
-              <p className="font-bold flex items-center gap-1.5">
-                <Bell className="w-4 h-4 text-purple-700" />
-                Real-Time Notification on Confirmation:
-              </p>
-              <p className="text-[11px] text-purple-800">
-                • Applicant ({selectedLeaveForAction.employee_name})<br />
-                • Directors (Manav Shah & Neer Savla)<br />
-                • Admin Records
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">
-                Decision Remarks & Instructions for Staff
-              </label>
-              <textarea
-                rows={3}
-                value={actionRemarks}
-                onChange={(e) => setActionRemarks(e.target.value)}
-                placeholder="e.g. Approved by Admin. Please brief backup personnel before leaving."
-                className="w-full p-3 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 outline-none"
-              />
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRemarksModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={handleExecuteAction}
-                className={`px-5 py-2 rounded-xl text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 ${
-                  pendingActionType === 'APPROVE'
-                    ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20'
-                    : 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/20'
-                }`}
-              >
-                {actionLoading ? (
-                  'Processing...'
-                ) : pendingActionType === 'APPROVE' ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" /> Confirm Approval
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-4 h-4" /> Confirm Rejection
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Modal: Add Holiday */}

@@ -5,6 +5,7 @@ import { addDays, format, parseISO, startOfMonth } from 'date-fns';
 import { User, LeaveRequest, Holiday, LeaveBalance } from '@/lib/types';
 import { holidaySetOf, isWorkingDay, ymd, fmtRange, fmtDays, LEAVE_TYPE_LABEL } from '@/lib/leave-calendar';
 import TeamCalendar from './TeamCalendar';
+import RemindDirectorsButton from '../RemindDirectorsButton';
 import {
   Phone,
   Mail,
@@ -217,7 +218,11 @@ export default function TeamCalendarPage({
     );
   };
 
-  const decisionButtons = (l: LeaveRequest) => (
+  const canDecide = currentUser.role === 'DIRECTOR';
+  const decisionButtons = (l: LeaveRequest) =>
+    !canDecide ? (
+      <RemindDirectorsButton leaveId={l.id} callerId={currentUser.id} compact />
+    ) : (
     <>
       <button
         disabled={busy === l.id}
@@ -234,7 +239,7 @@ export default function TeamCalendarPage({
         <X className="w-3.5 h-3.5" /> Reject
       </button>
     </>
-  );
+    );
 
   const selectCls =
     'h-10 px-3 rounded-lg border border-desk-line bg-white text-sm font-semibold text-desk-ink focus:outline-none focus:ring-2 focus:ring-desk-teal/40';
@@ -274,11 +279,11 @@ export default function TeamCalendarPage({
         )}
       </div>
 
-      {/* Needs your action */}
+      {/* Needs your action (Directors) / Waiting for the Directors (Admin) */}
       {(pendingToAct.length > 0 || risks.length > 0) && (
         <section className={`${card} border-amber-200 bg-amber-50/40`}>
           <h2 className="text-lg font-bold text-desk-ink flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-600" /> Needs your action
+            <AlertTriangle className="w-5 h-5 text-amber-600" /> {canDecide ? 'Needs your action' : 'Waiting for the Directors'}
           </h2>
 
           {pendingToAct.length > 0 && (
@@ -433,7 +438,7 @@ export default function TeamCalendarPage({
             <button
               key={w.day}
               onClick={() => jumpTo(w.day)}
-              className={`flex-shrink-0 w-[30%] min-w-[104px] sm:w-auto sm:min-w-0 snap-start rounded-xl border p-2.5 text-left transition-colors ${
+              className={`flex-shrink-0 w-[30%] min-w-[104px] sm:w-auto sm:min-w-0 snap-start flex flex-col items-start justify-start rounded-xl border p-2.5 text-left transition-colors ${
                 selected === w.day ? 'border-desk-teal ring-2 ring-desk-teal/30' : 'border-desk-line hover:border-desk-teal'
               } ${!w.working ? 'bg-slate-50' : w.risk?.kind === 'NO_TECH' ? 'bg-rose-50' : 'bg-white'}`}
             >

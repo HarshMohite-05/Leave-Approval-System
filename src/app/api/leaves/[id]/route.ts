@@ -41,12 +41,14 @@ export async function PATCH(
     const currentYear = new Date().getFullYear();
 
     if (action === 'APPROVE' || action === 'REJECT') {
-      // Permission check: Directors and Admin can approve or reject leaves
-      if (actor.role !== 'DIRECTOR' && actor.role !== 'ADMIN') {
+      // Permission check: only Directors decide leave. Admin can view requests and remind the Directors.
+      if (actor.role !== 'DIRECTOR') {
         return NextResponse.json(
           {
             error:
-              'Forbidden: Only Nirmaan WaterTech Directors (Manav Shah, Neer Savla) or Admin (Payal Kadam) have authority to approve or reject leave requests.',
+              actor.role === 'ADMIN'
+                ? 'Only the Directors can approve or reject leave. Use "Remind Directors" to nudge them.'
+                : 'Only the Directors can approve or reject leave requests.',
           },
           { status: 403 }
         );

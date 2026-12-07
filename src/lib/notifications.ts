@@ -3,7 +3,7 @@ import { LeaveRequest, NotificationItem } from './types';
 import { WebPushService } from './web-push';
 
 export interface DispatchNotificationParams {
-  type: 'LEAVE_SUBMITTED' | 'LEAVE_APPROVED' | 'LEAVE_REJECTED' | 'LEAVE_CANCELLED' | 'TECHNICIAN_OVERLAP' | 'COMP_OFF_GRANTED' | 'DAILY_DIGEST';
+  type: 'LEAVE_SUBMITTED' | 'LEAVE_APPROVED' | 'LEAVE_REJECTED' | 'LEAVE_CANCELLED' | 'TECHNICIAN_OVERLAP' | 'COMP_OFF_GRANTED' | 'DAILY_DIGEST' | 'LEAVE_REMINDER';
   targetUserIds: string[]; // e.g. ['D001', 'D002']
   title: string;
   message: string;

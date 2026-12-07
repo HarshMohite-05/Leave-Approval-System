@@ -210,7 +210,7 @@ export default function Home() {
   };
   const SUBTITLES: Record<string, string> = {
     INBOX: 'Review and decide leave requests from your team',
-    LEAVE_APPROVALS: 'Review and decide leave requests from the team',
+    LEAVE_APPROVALS: 'See who has applied for leave and remind the Directors to decide',
     ANALYTICS: 'Absence trends, patterns and capacity outlook',
     ATTENDANCE: 'Decide pending leave, spot cover gaps, and reach anyone who is away',
     CALENDAR: 'Decide pending leave, spot cover gaps, and reach anyone who is away',

@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { User, LeaveRequest, Holiday, LeaveBalance } from '@/lib/types';
 import { fmtRange, fmtDays, LEAVE_TYPE_LABEL } from '@/lib/leave-calendar';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
+import RemindDirectorsButton from '../RemindDirectorsButton';
 import ApplyLeaveCard from './ApplyLeaveCard';
 import TeamCalendar from './TeamCalendar';
 import MonthlyLeaveTable from './MonthlyLeaveTable';
@@ -119,6 +120,8 @@ export default function WorkforceOverview({
     };
   }, [leaves, employees]);
 
+  const canDecide = currentUser.role === 'DIRECTOR';
+
   const decide = async (leave: LeaveRequest, action: 'APPROVE' | 'REJECT') => {
     let remarks = 'Approved from overview.';
     if (action === 'REJECT') {
@@ -184,7 +187,10 @@ export default function WorkforceOverview({
       {/* Approvals (+ apply for leave, for admins only — the Director does not apply for leave) */}
       <div className={`grid grid-cols-1 gap-5 ${showApply ? 'xl:grid-cols-[1.25fr_1fr]' : ''}`}>
         <section className="rounded-2xl border border-desk-line bg-white p-5 sm:p-6">
-          <h2 className="text-2xl font-bold text-desk-ink mb-4">Leave approvals</h2>
+          <h2 className="text-2xl font-bold text-desk-ink">Leave approvals</h2>
+          <p className="text-sm text-slate-500 mb-4">
+            {canDecide ? 'Approve or reject requests from the team.' : 'Directors approve leave. Send them a reminder if a request is waiting.'}
+          </p>
           {preview.length === 0 ? (
             <p className="py-10 text-center text-slate-500">No requests waiting. You&rsquo;re all caught up.</p>
           ) : (
@@ -222,22 +228,26 @@ export default function WorkforceOverview({
                         {l.is_half_day ? `½ day · ${l.half_day_period === 'SECOND_HALF' ? '2nd' : '1st'} half` : `${fmtDays(Number(l.total_days))}d`}
                       </span>
                     </div>
-                    <div className="flex gap-2 sm:pl-0 pl-[52px]">
-                      <button
-                        disabled={busyId === l.id}
-                        onClick={() => decide(l, 'APPROVE')}
-                        className="px-4 py-1.5 rounded-lg border border-desk-teal text-desk-teal font-semibold hover:bg-desk-tealSoft disabled:opacity-50"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        disabled={busyId === l.id}
-                        onClick={() => decide(l, 'REJECT')}
-                        className="px-4 py-1.5 rounded-lg border border-rose-700 text-rose-700 font-semibold hover:bg-rose-50 disabled:opacity-50"
-                      >
-                        Reject
-                      </button>
-                    </div>
+                    {canDecide ? (
+                      <div className="flex gap-2 sm:pl-0 pl-[52px]">
+                        <button
+                          disabled={busyId === l.id}
+                          onClick={() => decide(l, 'APPROVE')}
+                          className="px-4 py-1.5 rounded-lg border border-desk-teal text-desk-teal font-semibold hover:bg-desk-tealSoft disabled:opacity-50"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          disabled={busyId === l.id}
+                          onClick={() => decide(l, 'REJECT')}
+                          className="px-4 py-1.5 rounded-lg border border-rose-700 text-rose-700 font-semibold hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <RemindDirectorsButton leaveId={l.id} callerId={currentUser.id} className="sm:pl-0 pl-[52px]" />
+                    )}
                   </li>
                 ))}
               </ul>
