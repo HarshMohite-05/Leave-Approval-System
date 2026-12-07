@@ -91,23 +91,23 @@ export default function PushNotificationButton({ userId, userName }: PushNotific
           }
         }}
         disabled={loading}
-        className={`flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+        className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border transition-all ${
           isSubscribed
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/30'
-            : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white hover:bg-slate-700'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+            : 'bg-desk-sand text-slate-700 border-desk-line hover:bg-desk-line'
         }`}
         title={isSubscribed ? 'Mobile & Browser Push Notifications Active' : 'Enable Mobile & Browser Push Notifications'}
       >
         {isSubscribed ? (
           <>
-            <div className="hidden sm:block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
-            <BellRing className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden lg:inline text-[11px]">Push Active</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+            <BellRing className="w-4 h-4 text-emerald-600" />
+            <span>Push alerts on</span>
           </>
         ) : (
           <>
-            <Smartphone className="w-3.5 h-3.5 text-sky-400" />
-            <span className="hidden lg:inline text-[11px]">Enable Push</span>
+            <Smartphone className="w-4 h-4 text-desk-teal" />
+            <span>Enable push alerts</span>
           </>
         )}
       </button>

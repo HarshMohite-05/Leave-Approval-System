@@ -21,8 +21,10 @@ import {
   ShieldCheck,
   AlertTriangle,
   Bell,
+  BarChart3,
 } from 'lucide-react';
-import PushNotificationButton from './PushNotificationButton';
+import LeaveAnalytics from './LeaveAnalytics';
+import LeaveHistory from './LeaveHistory';
 
 interface AdminDashboardProps {
   currentAdmin: User;
@@ -33,7 +35,10 @@ interface AdminDashboardProps {
   holidays: Holiday[];
   onRefreshData: () => void;
   onOpenNotifications?: () => void;
+  activeTab: AdminTab;
 }
+
+export type AdminTab = 'LEAVE_APPROVALS' | 'HISTORY' | 'ANALYTICS' | 'HOLIDAYS_PAYROLL' | 'PERSONAL';
 
 export default function AdminDashboard({
   currentAdmin,
@@ -44,8 +49,8 @@ export default function AdminDashboard({
   holidays,
   onRefreshData,
   onOpenNotifications,
+  activeTab,
 }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<'LEAVE_APPROVALS' | 'COMPANY_CALENDAR' | 'HOLIDAYS_PAYROLL' | 'PERSONAL'>('LEAVE_APPROVALS');
 
   // Leave Action Modal (Approve / Reject)
   const [remarksModalOpen, setRemarksModalOpen] = useState(false);
@@ -131,120 +136,7 @@ export default function AdminDashboard({
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Top Banner with Authorization & Mail Dispatch Status */}
-      <div className="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-purple-900/40">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Admin Approval & Operations Desk
-              </span>
-              <span className="text-xs text-slate-300 font-medium">
-                Direct Sync: <strong className="text-purple-300">Manav Shah & Neer Savla</strong>
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
-              Operations & Approvals — {currentAdmin.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-              Review and approve leave requests, manage public holidays, and export monthly payroll.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-2.5 self-start md:self-center flex-wrap">
-            <PushNotificationButton userId={currentAdmin.id} userName={currentAdmin.name} />
-
-            {onOpenNotifications && (
-              <button
-                onClick={onOpenNotifications}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-purple-500/30 font-bold text-xs flex items-center gap-1.5 shadow-md transition-all"
-              >
-                <Bell className="w-4 h-4 text-sky-400" />
-                Notification Hub
-              </button>
-            )}
-
-            <a
-              href="/api/reports/payroll"
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition-all"
-            >
-              <Download className="w-4 h-4" /> Export Payroll CSV
-            </a>
-          </div>
-        </div>
-
-        {/* Authorization & Status Badge */}
-        <div className="mt-4 pt-3 border-t border-purple-800/40 flex items-center justify-between flex-wrap gap-2 text-xs text-purple-200">
-          <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5 sm:mt-0" />
-            <span>
-              <strong>Leave Approval Authority Enabled:</strong> Admin has full authority to approve/reject leave requests. Every decision updates balances and alerts staff in real time.
-            </span>
-          </div>
-          <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold text-[11px] flex items-center gap-1">
-            <Check className="w-3 h-3" /> System Active
-          </span>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button
-          onClick={() => setActiveTab('LEAVE_APPROVALS')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'LEAVE_APPROVALS'
-              ? 'border-purple-600 text-purple-700 bg-purple-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          Leave Requests & Approvals
-          {pendingLeaves.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white animate-pulse">
-              {pendingLeaves.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('COMPANY_CALENDAR')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'COMPANY_CALENDAR'
-              ? 'border-purple-600 text-purple-700 bg-purple-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Company Attendance Log
-        </button>
-
-        <button
-          onClick={() => setActiveTab('HOLIDAYS_PAYROLL')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'HOLIDAYS_PAYROLL'
-              ? 'border-purple-600 text-purple-700 bg-purple-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          Holidays & Payroll Export
-        </button>
-
-        <button
-          onClick={() => setActiveTab('PERSONAL')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'PERSONAL'
-              ? 'border-purple-600 text-purple-700 bg-purple-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          My Personal Leave
-        </button>
-      </div>
-
+    <div className="space-y-6">
       {/* TAB 1: LEAVE REQUESTS & APPROVALS */}
       {activeTab === 'LEAVE_APPROVALS' && (
         <div className="space-y-6">
@@ -388,155 +280,16 @@ export default function AdminDashboard({
             )}
           </div>
 
-          {/* Decision & Approval Log */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-purple-600" />
-                  Recent Approvals & Notifications Audit Log
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Complete audit log of authorizations by Directors and Admin with synchronized notifications.
-                </p>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
-                  <tr>
-                    <th className="p-3">Staff Member</th>
-                    <th className="p-3">Type & Dates</th>
-                    <th className="p-3">Total</th>
-                    <th className="p-3">Authorized By</th>
-                    <th className="p-3">Decision Remarks</th>
-                    <th className="p-3">Notification Status</th>
-                    <th className="p-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {allLeaves
-                    .filter((l) => l.status === 'APPROVED' || l.status === 'REJECTED')
-                    .slice(0, 15)
-                    .map((l) => {
-                      const isApproved = l.status === 'APPROVED';
-
-                      return (
-                        <tr key={l.id} className="hover:bg-slate-50">
-                          <td className="p-3">
-                            <p className="font-bold text-slate-900">{l.employee_name}</p>
-                            <p className="text-[11px] text-slate-400 font-mono">{l.employee_id} • {l.designation}</p>
-                          </td>
-                          <td className="p-3">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">
-                              {l.leave_type}
-                            </span>
-                            <p className="mt-1 font-mono text-[11px] text-slate-600">
-                              {l.start_date} &rarr; {l.end_date}
-                            </p>
-                          </td>
-                          <td className="p-3 font-bold text-slate-900">{l.total_days}d</td>
-                          <td className="p-3">
-                            <span className="font-semibold text-slate-800">
-                              {l.action_by_name || 'Authorized'}
-                            </span>
-                            {l.action_at && (
-                              <p className="text-[10px] text-slate-400">
-                                {new Date(l.action_at).toLocaleDateString()}
-                              </p>
-                            )}
-                          </td>
-                          <td className="p-3 text-slate-600 max-w-xs truncate">
-                            {l.action_remarks || '—'}
-                          </td>
-                          <td className="p-3">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-300 flex items-center gap-1 w-max">
-                              <Bell className="w-2.5 h-2.5" /> Push & Sync Sent
-                            </span>
-                          </td>
-                          <td className="p-3">
-                            {isApproved ? (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                APPROVED
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                REJECTED
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* TAB 2: COMPANY ATTENDANCE LOG */}
-      {activeTab === 'COMPANY_CALENDAR' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm space-y-4 p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="font-bold text-base text-slate-900">Company-Wide Approved Leave Logs</h3>
-              <p className="text-xs text-slate-500">
-                Attendance and coverage overview for operations scheduling and salary sync.
-              </p>
-            </div>
-            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 whitespace-nowrap">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Active Roster
-            </span>
-          </div>
-
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
-            <table className="w-full min-w-[720px] text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
-                <tr>
-                  <th className="p-3">Staff Member</th>
-                  <th className="p-3">Role / Dept</th>
-                  <th className="p-3">Leave Type</th>
-                  <th className="p-3">Dates</th>
-                  <th className="p-3">Days</th>
-                  <th className="p-3">Authorization</th>
-                  <th className="p-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {allLeaves
-                  .filter((l) => l.status === 'APPROVED')
-                  .map((l) => (
-                    <tr key={l.id} className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-slate-900">
-                        {l.employee_name} ({l.employee_id})
-                      </td>
-                      <td className="p-3 text-slate-500">{l.designation}</td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded font-semibold text-[11px] bg-sky-100 text-sky-800">
-                          {l.leave_type}
-                        </span>
-                      </td>
-                      <td className="p-3 font-mono text-slate-700">
-                        {l.start_date} to {l.end_date}
-                      </td>
-                      <td className="p-3 font-bold text-slate-900">{l.total_days}d</td>
-                      <td className="p-3 text-slate-600">
-                        {l.action_by_name ? `Approved by ${l.action_by_name}` : 'Approved'}
-                      </td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                          APPROVED
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      {/* ANALYTICS */}
+      {activeTab === 'ANALYTICS' && (
+        <LeaveAnalytics leaves={allLeaves} employees={employees} holidays={holidays} />
       )}
+
+      {/* LEAVE HISTORY */}
+      {activeTab === 'HISTORY' && <LeaveHistory leaves={allLeaves} employees={employees} />}
 
       {/* TAB 3: HOLIDAYS & PAYROLL EXPORT */}
       {activeTab === 'HOLIDAYS_PAYROLL' && (
@@ -578,7 +331,7 @@ export default function AdminDashboard({
               </div>
               <button
                 onClick={() => setAddHolidayOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-desk-teal hover:bg-desk-tealDark text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Holiday
               </button>
@@ -756,7 +509,7 @@ export default function AdminDashboard({
                 <button
                   type="submit"
                   disabled={holidayLoading}
-                  className="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-bold"
+                  className="px-4 py-1.5 rounded-lg bg-desk-teal text-white font-bold"
                 >
                   Save Holiday
                 </button>

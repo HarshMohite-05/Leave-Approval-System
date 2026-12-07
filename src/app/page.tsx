@@ -1,15 +1,34 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import Navbar from '@/components/Navbar';
+import AppShell, { NavItem } from '@/components/AppShell';
 import LoginForm from '@/components/LoginForm';
-import DirectorDashboard from '@/components/DirectorDashboard';
-import AdminDashboard from '@/components/AdminDashboard';
-import EmployeeDashboard from '@/components/EmployeeDashboard';
+import DirectorDashboard, { DirectorTab } from '@/components/DirectorDashboard';
+import AdminDashboard, { AdminTab } from '@/components/AdminDashboard';
+import EmployeeDashboard, { EmployeeView } from '@/components/EmployeeDashboard';
 import DirectorNotificationDrawer from '@/components/DirectorNotificationDrawer';
 import DailyDigestModal from '@/components/DailyDigestModal';
+import WorkforceOverview from '@/components/overview/WorkforceOverview';
+import EmployeeOverview from '@/components/overview/EmployeeOverview';
+import TeamCalendar from '@/components/overview/TeamCalendar';
 import { User, LeaveBalance, LeaveRequest, Holiday } from '@/lib/types';
-import { RefreshCw, AlertTriangle } from 'lucide-react';
+import { addMonths, format, startOfMonth } from 'date-fns';
+import {
+  RefreshCw,
+  Home as HomeIcon,
+  CalendarCheck2,
+  Clock,
+  CalendarDays,
+  Download,
+  BarChart3,
+  Users,
+  UserCircle,
+  PartyPopper,
+  PlusCircle,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+} from 'lucide-react';
 import { syncPushSubscription } from '@/lib/push-client';
 
 export default function Home() {
@@ -24,6 +43,9 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [digestModalOpen, setDigestModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [activeView, setActiveView] = useState<string>('');
+  const [applySignal, setApplySignal] = useState(0);
+  const [month, setMonth] = useState<Date>(() => startOfMonth(new Date()));
   const [dbStatus, setDbStatus] = useState<{ isPersistent: boolean; mode: string } | null>(null);
 
   // Load all system data
@@ -117,6 +139,7 @@ export default function Home() {
     localStorage.removeItem('nirmaan_current_user');
     setCurrentUser(null);
     setCurrentBalance(null);
+    setActiveView('');
   };
 
   if (loading && !currentUser) {
@@ -142,27 +165,175 @@ export default function Home() {
 
   // Filter leaves for individual employees (Mahesh, Ritesh, Shubham)
   const myLeaves = leaves.filter((l) => l.user_id === currentUser.id || l.employee_id === currentUser.employee_id);
+  const pendingCount = leaves.filter((l) => l.status === 'PENDING').length;
+  const myPendingCount = myLeaves.filter((l) => l.status === 'PENDING').length;
+  const activeLeaves = leaves.filter((l) => l.status === 'APPROVED' || l.status === 'PENDING');
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <Navbar
-        currentUser={currentUser}
-        onOpenNotifications={() => setDrawerOpen(true)}
-        onOpenDailyDigest={() => setDigestModalOpen(true)}
-        unreadCount={unreadNotificationsCount}
-        onLogout={handleLogout}
-      />
+  // Sidebar navigation per role — main items follow the LeaveDesk layout, extras sit below a divider
+  const role = currentUser.role;
+  const navItems: NavItem[] =
+    role === 'DIRECTOR'
+      ? [
+          { id: 'OVERVIEW', label: 'Overview', icon: HomeIcon, section: 'main' },
+          { id: 'INBOX', label: 'Leave requests', icon: CalendarCheck2, badge: pendingCount, section: 'main' },
+          { id: 'HISTORY', label: 'Leave history', icon: Clock, section: 'main' },
+          { id: 'ATTENDANCE', label: 'Team calendar', icon: CalendarDays, section: 'main' },
+          { id: 'PAYROLL_HOLIDAYS', label: 'Payroll export', icon: Download, section: 'main' },
+          { id: 'ANALYTICS', label: 'Analytics', icon: BarChart3, section: 'more' },
+          { id: 'ROSTER', label: 'Employees', icon: Users, section: 'more' },
+        ]
+      : role === 'ADMIN'
+      ? [
+          { id: 'OVERVIEW', label: 'Overview', icon: HomeIcon, section: 'main' },
+          { id: 'LEAVE_APPROVALS', label: 'Leave requests', icon: CalendarCheck2, badge: pendingCount, section: 'main' },
+          { id: 'HISTORY', label: 'Leave history', icon: Clock, section: 'main' },
+          { id: 'CALENDAR', label: 'Team calendar', icon: CalendarDays, section: 'main' },
+          { id: 'HOLIDAYS_PAYROLL', label: 'Payroll export', icon: Download, section: 'main' },
+          { id: 'ANALYTICS', label: 'Analytics', icon: BarChart3, section: 'more' },
+          { id: 'PERSONAL', label: 'My leave', icon: UserCircle, section: 'more' },
+        ]
+      : [
+          { id: 'OVERVIEW', label: 'Overview', icon: HomeIcon, section: 'main' },
+          { id: 'HISTORY', label: 'My requests', icon: Clock, badge: myPendingCount, section: 'main' },
+          { id: 'HOLIDAYS', label: 'Holidays', icon: PartyPopper, section: 'main' },
+        ];
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        {loading ? (
-          <div className="py-24 text-center text-slate-500">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-sky-600 mb-3" />
-            <p className="text-sm font-semibold">Loading Nirmaan WaterTech Leave Hub...</p>
+  const view = navItems.some((n) => n.id === activeView) ? activeView : navItems[0].id;
+  const current = navItems.find((n) => n.id === view)!;
+  const navigate = (id: string) => {
+    setActiveView(id);
+    window.scrollTo({ top: 0 });
+  };
+
+  const TITLES: Record<string, string> = {
+    OVERVIEW: role === 'EMPLOYEE' ? 'My overview' : 'Workforce overview',
+  };
+  const SUBTITLES: Record<string, string> = {
+    INBOX: 'Review and decide leave requests from your team',
+    LEAVE_APPROVALS: 'Review and decide leave requests from the team',
+    ANALYTICS: 'Absence trends, patterns and capacity outlook',
+    ATTENDANCE: "Who's on leave this month, who's in today, and the next 7 days",
+    CALENDAR: "Who's on leave this month",
+    ROSTER: 'Add, edit and remove employees',
+    PAYROLL_HOLIDAYS: 'Company holidays and monthly payroll export',
+    HOLIDAYS_PAYROLL: 'Company holidays and monthly payroll export',
+    PERSONAL: 'Your own balances and leave requests',
+    HISTORY:
+      role === 'EMPLOYEE'
+        ? 'Track the status of your leave requests'
+        : 'Every leave request, filterable by employee, status, type and period',
+    HOLIDAYS: 'Upcoming company holidays',
+  };
+
+  // Month picker (prev / month list / next) for month-based pages
+  const monthOptions = Array.from({ length: 19 }, (_, i) => addMonths(startOfMonth(new Date()), i - 12));
+  const monthPicker = (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => setMonth((m) => addMonths(m, -1))}
+        aria-label="Previous month"
+        className="h-11 w-11 flex items-center justify-center rounded-xl border border-desk-line bg-white text-desk-ink hover:bg-desk-sand"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+      <div className="relative">
+        <select
+          value={format(month, 'yyyy-MM')}
+          onChange={(e) => setMonth(startOfMonth(new Date(e.target.value + '-01T00:00:00')))}
+          aria-label="Month"
+          className="appearance-none h-11 pl-4 pr-10 rounded-xl border border-desk-line bg-white text-base sm:text-lg font-semibold text-desk-ink focus:outline-none focus:ring-2 focus:ring-desk-teal/40"
+        >
+          {!monthOptions.some((m) => format(m, 'yyyy-MM') === format(month, 'yyyy-MM')) && (
+            <option value={format(month, 'yyyy-MM')}>{format(month, 'MMMM yyyy')}</option>
+          )}
+          {monthOptions.map((m) => (
+            <option key={m.toISOString()} value={format(m, 'yyyy-MM')}>
+              {format(m, 'MMMM yyyy')}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-desk-ink" />
+      </div>
+      <button
+        onClick={() => setMonth((m) => addMonths(m, 1))}
+        aria-label="Next month"
+        className="h-11 w-11 flex items-center justify-center rounded-xl border border-desk-line bg-white text-desk-ink hover:bg-desk-sand"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
+    </div>
+  );
+
+  const monthViews = ['OVERVIEW']; // the team calendar has its own month switcher
+  const headerActions = monthViews.includes(view) ? (
+    monthPicker
+  ) : role === 'EMPLOYEE' ? (
+    <button
+      onClick={() => setApplySignal((n) => n + 1)}
+      className="h-11 flex items-center gap-1.5 px-4 rounded-xl bg-desk-teal hover:bg-desk-tealDark text-white text-sm font-semibold transition-colors"
+      title="Apply for leave"
+    >
+      <PlusCircle className="w-4 h-4" />
+      <span className="hidden sm:inline">Apply for leave</span>
+    </button>
+  ) : null;
+
+  const renderBody = () => {
+    if (role === 'DIRECTOR' || role === 'ADMIN') {
+      if (view === 'OVERVIEW') {
+        return (
+          <WorkforceOverview
+            currentUser={currentUser}
+            balance={currentBalance}
+            month={month}
+            leaves={leaves}
+            employees={employees}
+            holidays={holidays}
+            links={
+              role === 'DIRECTOR'
+                ? { requests: 'INBOX', roster: 'ROSTER', onLeave: 'ATTENDANCE', payroll: 'PAYROLL_HOLIDAYS' }
+                : { requests: 'LEAVE_APPROVALS', roster: 'CALENDAR', onLeave: 'CALENDAR', payroll: 'HOLIDAYS_PAYROLL' }
+            }
+            onNavigate={navigate}
+            onRefreshData={refreshAllData}
+          />
+        );
+      }
+      if (view === 'CALENDAR') {
+        return <TeamCalendar month={month} onMonthChange={setMonth} leaves={leaves} holidays={holidays} employees={employees} />;
+      }
+      if (role === 'ADMIN' && view === 'PERSONAL') {
+        return (
+          <div className="space-y-5">
+            <EmployeeOverview
+              currentUser={currentUser}
+              balance={currentBalance}
+              month={month}
+              myLeaves={myLeaves}
+              allActiveLeaves={activeLeaves}
+              holidays={holidays}
+              showApply={false}
+              onOpenRequests={() => navigate('PERSONAL')}
+              onRefreshData={refreshAllData}
+            />
+            <EmployeeDashboard
+              currentUser={currentUser}
+              balance={currentBalance}
+              leaves={myLeaves}
+              allActiveLeaves={activeLeaves}
+              holidays={holidays}
+              onRefreshData={refreshAllData}
+              view="HISTORY"
+            />
           </div>
-        ) : currentUser.role === 'DIRECTOR' ? (
-          /* DIRECTORS (Manav Shah D001 & Neer Savla D002) */
+        );
+      }
+    }
+
+    if (role === 'DIRECTOR') {
+      return (
+        <div className="space-y-5">
+          {view === 'ATTENDANCE' && <TeamCalendar month={month} onMonthChange={setMonth} leaves={leaves} holidays={holidays} employees={employees} />}
           <DirectorDashboard
             currentDirector={currentUser}
             leaves={leaves}
@@ -170,40 +341,88 @@ export default function Home() {
             holidays={holidays}
             onRefreshData={refreshAllData}
             onOpenDigest={() => setDigestModalOpen(true)}
+            activeTab={view as DirectorTab}
           />
-        ) : currentUser.role === 'ADMIN' ? (
-          /* ADMIN (Payal Kadam EMP003) */
-          <AdminDashboard
-            currentAdmin={currentUser}
-            balance={currentBalance}
-            leaves={myLeaves}
-            allLeaves={leaves}
-            employees={employees}
-            holidays={holidays}
-            onRefreshData={refreshAllData}
-            onOpenNotifications={() => setDrawerOpen(true)}
-          />
+        </div>
+      );
+    }
+    if (role === 'ADMIN') {
+      return (
+        <AdminDashboard
+          currentAdmin={currentUser}
+          balance={currentBalance}
+          leaves={myLeaves}
+          allLeaves={leaves}
+          employees={employees}
+          holidays={holidays}
+          onRefreshData={refreshAllData}
+          onOpenNotifications={() => setDrawerOpen(true)}
+          activeTab={view as AdminTab}
+        />
+      );
+    }
+    if (view === 'OVERVIEW') {
+      return (
+        <EmployeeOverview
+          currentUser={currentUser}
+          balance={currentBalance}
+          month={month}
+          myLeaves={myLeaves}
+          allActiveLeaves={activeLeaves}
+          holidays={holidays}
+          onOpenRequests={() => navigate('HISTORY')}
+          onRefreshData={refreshAllData}
+        />
+      );
+    }
+    return (
+      <EmployeeDashboard
+        currentUser={currentUser}
+        balance={currentBalance}
+        leaves={myLeaves}
+        allActiveLeaves={activeLeaves}
+        holidays={holidays}
+        onRefreshData={refreshAllData}
+        view={view as EmployeeView}
+        applySignal={applySignal}
+      />
+    );
+  };
+
+  return (
+    <>
+      <AppShell
+        currentUser={currentUser}
+        navItems={navItems}
+        activeView={view}
+        onNavigate={navigate}
+        title={TITLES[view] || current.label}
+        subtitle={SUBTITLES[view]}
+        headerActions={headerActions}
+        unreadCount={unreadNotificationsCount}
+        onOpenNotifications={() => setDrawerOpen(true)}
+        onOpenDigest={role === 'EMPLOYEE' ? undefined : () => setDigestModalOpen(true)}
+        onLogout={handleLogout}
+      >
+        {loading ? (
+          <div className="py-24 text-center text-slate-500">
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-desk-teal mb-3" />
+            <p className="text-sm font-semibold">Loading LeaveDesk…</p>
+          </div>
         ) : (
-          /* FIELD EMPLOYEES & SALES (Mahesh EMP001, Ritesh EMP002, Shubham EMP004) */
-          <EmployeeDashboard
-            currentUser={currentUser}
-            balance={currentBalance}
-            leaves={myLeaves}
-            allActiveLeaves={leaves.filter((l) => l.status === 'APPROVED' || l.status === 'PENDING')}
-            holidays={holidays}
-            onRefreshData={refreshAllData}
-          />
+          renderBody()
         )}
-      </main>
+      </AppShell>
 
       {/* Live Director & Admin Notification Engine Drawer */}
       <DirectorNotificationDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        targetUserId={currentUser.role === 'DIRECTOR' || currentUser.role === 'ADMIN' ? undefined : currentUser.employee_id}
-        onReviewLeave={(leaveId) => {
-          // If leaveId clicked in drawer, focus inbox
+        targetUserId={role === 'DIRECTOR' || role === 'ADMIN' ? undefined : currentUser.employee_id}
+        onReviewLeave={() => {
           setDrawerOpen(false);
+          if (role === 'DIRECTOR') navigate('INBOX');
+          if (role === 'ADMIN') navigate('LEAVE_APPROVALS');
           refreshAllData();
         }}
       />
@@ -212,27 +431,13 @@ export default function Home() {
       <DailyDigestModal
         isOpen={digestModalOpen}
         onClose={() => setDigestModalOpen(false)}
-        onActionClick={(leaveId) => {
+        onActionClick={() => {
           setDigestModalOpen(false);
+          if (role === 'DIRECTOR') navigate('INBOX');
+          if (role === 'ADMIN') navigate('LEAVE_APPROVALS');
           refreshAllData();
         }}
       />
-
-      {/* Modern WaterTech Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-xs text-center">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>
-            &copy; {new Date().getFullYear()} <strong>Nirmaan WaterTech Private Limited</strong>. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-slate-400">
-            <span>Mumbai & Ahmedabad Facilities</span>
-            <span>•</span>
-            <span>Flat Startup Architecture</span>
-            <span>•</span>
-            <span className="text-sky-400">Production Ready</span>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </>
   );
 }

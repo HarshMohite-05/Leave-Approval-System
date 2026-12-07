@@ -5,12 +5,29 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    // avatar colours are stored with the seed users
+    "./src/lib/**/*.{js,ts}",
   ],
   theme: {
     extend: {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        // Blue & white theme. Names kept (teal = primary blue) so existing classes keep working.
+        desk: {
+          navy: "#0B2F6B",
+          navy2: "#1446A0",
+          teal: "#1D5FD1",
+          tealDark: "#1747A6",
+          tealSoft: "#EAF2FF",
+          mint: "#BFD7FF",
+          amber: "#F2B134",
+          amberSoft: "#FDF1D6",
+          cream: "#F5F8FD",
+          sand: "#EEF3FB",
+          line: "#DCE5F2",
+          ink: "#0E1A33",
+        },
         nirmaan: {
           navy: "#0F172A",
           darkNavy: "#0B1120",

@@ -52,7 +52,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         {/* Left: Branding & Overview */}
         <div className="lg:col-span-5 space-y-6 text-white text-center lg:text-left">
           <div className="inline-flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-cyan-400 flex items-center justify-center shadow-glow text-white">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-desk-teal to-desk-navy2 flex items-center justify-center shadow-glow text-white">
               <Droplets className="w-7 h-7" />
             </div>
             <div>
@@ -145,7 +145,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+              className="w-full py-3 rounded-xl bg-desk-teal hover:bg-desk-tealDark text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
             >
               {loading ? 'Authenticating...' : 'Sign In'} <ArrowRight className="w-4 h-4" />
             </button>

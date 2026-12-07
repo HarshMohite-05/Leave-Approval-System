@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { User, LeaveBalance, LeaveRequest, Holiday, LeaveType, HalfDayPeriod } from '@/lib/types';
 import { calculateWorkingDays, isSameDayLeave, checkTechnicianOverlap } from '@/lib/date-utils';
 import {
@@ -30,7 +30,11 @@ interface EmployeeDashboardProps {
   allActiveLeaves: LeaveRequest[];
   holidays: Holiday[];
   onRefreshData: () => void;
+  view?: EmployeeView;
+  applySignal?: number;
 }
+
+export type EmployeeView = 'OVERVIEW' | 'HISTORY' | 'HOLIDAYS';
 
 export default function EmployeeDashboard({
   currentUser,
@@ -39,8 +43,15 @@ export default function EmployeeDashboard({
   allActiveLeaves,
   holidays,
   onRefreshData,
+  view = 'OVERVIEW',
+  applySignal = 0,
 }: EmployeeDashboardProps) {
   const [showApplyModal, setShowApplyModal] = useState(false);
+
+  // Opened from the top bar's "Apply for Leave" button
+  useEffect(() => {
+    if (applySignal > 0) setShowApplyModal(true);
+  }, [applySignal]);
 
   // Leave Form state
   const todayStr = new Date().toISOString().split('T')[0];
@@ -160,7 +171,8 @@ export default function EmployeeDashboard({
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6">
+      {view === 'OVERVIEW' && (<>
       {/* Top Welcome Card with Flat Hierarchy Reminder */}
       <div className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -186,7 +198,7 @@ export default function EmployeeDashboard({
               setFormError('');
               setShowApplyModal(true);
             }}
-            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-glow transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-desk-teal to-desk-navy2 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-glow transition-all flex items-center justify-center gap-2"
           >
             <PlusCircle className="w-5 h-5" /> Apply for Leave
           </button>
@@ -256,6 +268,48 @@ export default function EmployeeDashboard({
         </div>
       </div>
 
+      </>)}
+
+      {view === 'HOLIDAYS' && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <CalendarDays className="w-5 h-5 text-sky-600" /> Company Holidays
+            </h2>
+            <p className="text-xs text-slate-500">Holidays are excluded from leave-day counts automatically.</p>
+          </div>
+          {holidays.length === 0 ? (
+            <p className="p-8 text-center text-xs text-slate-400">No holidays published yet.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {[...holidays]
+                .sort((a, b) => a.date.localeCompare(b.date))
+                .map((h) => {
+                  const d = new Date(h.date.split('T')[0] + 'T00:00:00');
+                  const past = h.date.split('T')[0] < todayStr;
+                  return (
+                    <li key={h.id} className={`flex items-center gap-4 px-4 sm:px-5 py-3 ${past ? 'opacity-50' : ''}`}>
+                      <div className="w-12 text-center flex-shrink-0">
+                        <p className="text-[10px] font-bold uppercase text-sky-700">{d.toLocaleDateString('en-IN', { month: 'short' })}</p>
+                        <p className="text-xl font-extrabold text-slate-900 leading-none">{d.getDate()}</p>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-slate-900 truncate">{h.name}</p>
+                        <p className="text-[11px] text-slate-500">{d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric' })}</p>
+                      </div>
+                      {h.is_optional ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Optional</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {(view === 'OVERVIEW' || view === 'HISTORY') && (
+      <>
       {/* MY LEAVE HISTORY & REAL-TIME TIMELINE */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-start justify-between gap-3">
@@ -386,6 +440,9 @@ export default function EmployeeDashboard({
           </div>
         )}
       </div>
+
+      </>
+      )}
 
       {/* MODAL: APPLY FOR LEAVE (MOBILE-FIRST) */}
       {showApplyModal && (

@@ -27,8 +27,10 @@ import {
   KeyRound,
   FileSpreadsheet,
   Smartphone,
+  BarChart3,
 } from 'lucide-react';
-import PushNotificationButton from './PushNotificationButton';
+import LeaveAnalytics from './LeaveAnalytics';
+import LeaveHistory from './LeaveHistory';
 
 interface DirectorDashboardProps {
   currentDirector: User;
@@ -37,7 +39,10 @@ interface DirectorDashboardProps {
   holidays: Holiday[];
   onRefreshData: () => void;
   onOpenDigest: () => void;
+  activeTab: DirectorTab;
 }
+
+export type DirectorTab = 'INBOX' | 'HISTORY' | 'ANALYTICS' | 'ATTENDANCE' | 'ROSTER' | 'PAYROLL_HOLIDAYS';
 
 export default function DirectorDashboard({
   currentDirector,
@@ -46,9 +51,8 @@ export default function DirectorDashboard({
   holidays,
   onRefreshData,
   onOpenDigest,
+  activeTab,
 }: DirectorDashboardProps) {
-  // Tabs
-  const [activeTab, setActiveTab] = useState<'INBOX' | 'ATTENDANCE' | 'ROSTER' | 'PAYROLL_HOLIDAYS'>('INBOX');
 
   // Modals state
   const [remarksModalOpen, setRemarksModalOpen] = useState(false);
@@ -88,7 +92,7 @@ export default function DirectorDashboard({
   const [holidayLoading, setHolidayLoading] = useState(false);
 
   // Filters
-  const [inboxFilter, setInboxFilter] = useState<'ALL' | 'PENDING' | 'OVERLAP' | 'HISTORY'>('ALL');
+  const [inboxFilter, setInboxFilter] = useState<'PENDING' | 'OVERLAP'>('PENDING');
   const [rosterSearch, setRosterSearch] = useState('');
 
   // 1. KPI Calculations
@@ -294,12 +298,8 @@ export default function DirectorDashboard({
   };
 
   // Filtered inbox leaves
-  const displayedLeaves = leaves.filter((l) => {
-    if (inboxFilter === 'PENDING') return l.status === 'PENDING';
-    if (inboxFilter === 'OVERLAP') return Boolean(l.technician_overlap_flag);
-    if (inboxFilter === 'HISTORY') return l.status !== 'PENDING';
-    return true;
-  });
+  // The inbox only holds requests awaiting a decision; decided ones live in Leave History
+  const displayedLeaves = pendingLeaves.filter((l) => inboxFilter === 'PENDING' || Boolean(l.technician_overlap_flag));
 
   const rosterQuery = rosterSearch.toLowerCase();
   const filteredRoster = employees.filter(
@@ -311,247 +311,25 @@ export default function DirectorDashboard({
 
   return (
     <div className="space-y-6">
-      {/* Top Welcome & Director Context Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 rounded-2xl p-5 sm:p-6 text-white shadow-xl border border-slate-800 flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Executive Authority
-            </span>
-            <span className="text-xs text-slate-400">
-              Co-Director: {currentDirector.employee_id === 'D001' ? 'Neer Savla (D002)' : 'Manav Shah (D001)'}
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
-            Director Dashboard — {currentDirector.name}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-            Complete flat hierarchy control. All employees report directly to you and your co-director.
-            Approve leaves, manage active roster, and monitor field coverage in real time.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto self-start md:self-center">
-          <button
-            onClick={onOpenDigest}
-            className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-glow whitespace-nowrap"
-          >
-            <Clock className="w-4 h-4 text-amber-300" />
-            9 AM Briefing
-          </button>
-          <a
-            href="/api/reports/payroll"
-            className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
-          >
-            <Download className="w-4 h-4 text-sky-400" />
-            Payroll CSV
-          </a>
-        </div>
-
-        {/* Real-time Web Push Alert Strip */}
-        <div className="w-full mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-300">
-          <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
-            <Smartphone className="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5 sm:mt-0" />
-            <span>
-              <strong>Real-Time Mobile & Browser Push:</strong> Instant lock screen alerts whenever an employee applies for leave (no email login needed).
-            </span>
-          </div>
-          <PushNotificationButton userId={currentDirector.id} userName={currentDirector.name} />
-        </div>
-      </div>
-
-      {/* MODULE 1: EXECUTIVE KPI & LIVE ATTENDANCE OVERVIEW */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* KPI 1: Staff Working Today */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Staff Working Today</span>
-            <span className="p-1.5 sm:p-2 flex-shrink-0 rounded-xl bg-sky-50 text-sky-600">
-              <Users className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              {activeStaff.length - onLeaveToday.length}/{activeStaff.length}
-            </span>
-            <span className="text-xs text-slate-500 font-medium">staff on duty</span>
-          </div>
-          <div className="mt-2.5 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-sky-600 h-1.5 rounded-full"
-              style={{
-                width: `${activeStaff.length ? Math.round(((activeStaff.length - onLeaveToday.length) / activeStaff.length) * 100) : 100}%`,
-              }}
-            ></div>
-          </div>
-        </div>
-
-        {/* KPI 2: On Leave Today */}
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">On Leave Today</span>
-            <span className="p-1.5 sm:p-2 flex-shrink-0 rounded-xl bg-purple-50 text-purple-600">
-              <Calendar className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">{onLeaveToday.length}</span>
-            <span className="text-xs text-purple-600 font-semibold">
-              {onLeaveToday.length > 0 ? 'Approved Absence' : 'Full Attendance'}
-            </span>
-          </div>
-          <p className="mt-2 text-[11px] text-slate-500 truncate">
-            {onLeaveToday.length > 0
-              ? onLeaveToday.map((l) => l.employee_name).join(', ')
-              : 'Zero unscheduled absences today'}
-          </p>
-        </div>
-
-        {/* KPI 3: Pending Approvals */}
-        <div className={`p-3.5 sm:p-5 rounded-2xl border shadow-sm transition-shadow min-w-0 ${
-          pendingLeaves.length > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'
-        }`}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight">Pending Approvals</span>
-            <span className={`p-1.5 sm:p-2 flex-shrink-0 rounded-xl ${pendingLeaves.length > 0 ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-slate-100 text-slate-500'}`}>
-              <AlertTriangle className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">{pendingLeaves.length}</span>
-            <span className="text-xs text-amber-700 font-bold">
-              {pendingLeaves.length > 0 ? 'Awaiting Action' : 'All Clear'}
-            </span>
-          </div>
-          <p className="mt-2 text-[11px] text-slate-600">
-            {overlappingPendingLeaves.length > 0 ? (
-              <span className="text-rose-600 font-bold">
-                ⚠️ {overlappingPendingLeaves.length} Critical Technician Alert!
-              </span>
-            ) : (
-              'All employees report directly here'
-            )}
-          </p>
-        </div>
-
-        {/* KPI 4: Field Technician Availability */}
-        <div className={`p-3.5 sm:p-5 rounded-2xl border shadow-sm transition-shadow min-w-0 ${
-          availableTechs.length === 0
-            ? 'bg-rose-50 border-rose-300 text-rose-950'
-            : availableTechs.length === 1
-            ? 'bg-amber-50 border-amber-300 text-amber-950'
-            : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-        }`}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 leading-tight">
-              Technician Field Coverage
-            </span>
-            <span className={`p-1.5 sm:p-2 flex-shrink-0 rounded-xl ${
-              availableTechs.length === 0 ? 'bg-rose-200 text-rose-800' : 'bg-emerald-200 text-emerald-800'
-            }`}>
-              <ShieldAlert className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-2xl sm:text-3xl font-extrabold">
-              {availableTechs.length}/{technicians.length}
-            </span>
-            <span className="text-xs font-bold">
-              {availableTechs.length === 0
-                ? '🚨 0% Coverage (Critical)'
-                : availableTechs.length === 1
-                ? '⚠️ 50% Coverage'
-                : '100% Available'}
-            </span>
-          </div>
-          <p className="mt-2 text-[11px] font-medium text-slate-600">
-            Mahesh (EMP001) & Ritesh (EMP002)
-          </p>
-        </div>
-      </section>
-
-      {/* Main Navigation Tabs */}
-      <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button
-          onClick={() => setActiveTab('INBOX')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'INBOX'
-              ? 'border-sky-600 text-sky-700 bg-sky-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <AlertTriangle className="w-4 h-4" />
-          Direct Approval Inbox
-          {pendingLeaves.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse">
-              {pendingLeaves.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ATTENDANCE')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'ATTENDANCE'
-              ? 'border-sky-600 text-sky-700 bg-sky-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <CalendarDays className="w-4 h-4" />
-          Live Attendance & 7-Day Strip
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ROSTER')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'ROSTER'
-              ? 'border-sky-600 text-sky-700 bg-sky-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Employee Directory (Add / Delete)
-          <span className="px-1.5 py-0.5 rounded text-[10px] bg-sky-100 text-sky-800 font-extrabold">
-            Director Only
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('PAYROLL_HOLIDAYS')}
-          className={`py-3 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider border-b-2 transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 ${
-            activeTab === 'PAYROLL_HOLIDAYS'
-              ? 'border-sky-600 text-sky-700 bg-sky-50/50'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          Company Holidays & Payroll
-        </button>
-      </div>
-
       {/* TAB 1: DIRECT APPROVAL INBOX */}
       {activeTab === 'INBOX' && (
         <div className="space-y-4">
           {/* Sub-filter bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
-              {(['ALL', 'PENDING', 'OVERLAP', 'HISTORY'] as const).map((mode) => (
+              {(['PENDING', 'OVERLAP'] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setInboxFilter(mode)}
                   className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-colors whitespace-nowrap flex-shrink-0 ${
                     inboxFilter === mode
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-desk-teal text-white'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  {mode === 'ALL'
-                    ? 'All Requests'
-                    : mode === 'PENDING'
+                  {mode === 'PENDING'
                     ? `Pending (${pendingLeaves.length})`
-                    : mode === 'OVERLAP'
-                    ? '🚨 Overlap Alerts'
-                    : 'Decision History'}
+                    : `🚨 Overlap Alerts (${overlappingPendingLeaves.length})`}
                 </button>
               ))}
             </div>
@@ -568,7 +346,7 @@ export default function DirectorDashboard({
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
               <h3 className="font-bold text-base text-slate-800">Inbox Zero</h3>
-              <p className="text-xs text-slate-500 mt-1">No leave requests found for the selected view.</p>
+              <p className="text-xs text-slate-500 mt-1">Nothing awaiting a decision. Past requests are in Leave History.</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -712,6 +490,16 @@ export default function DirectorDashboard({
             </div>
           )}
         </div>
+      )}
+
+      {/* LEAVE HISTORY */}
+      {activeTab === 'HISTORY' && (
+        <LeaveHistory leaves={leaves} employees={employees} onDelete={handleDeleteLeave} />
+      )}
+
+      {/* ANALYTICS */}
+      {activeTab === 'ANALYTICS' && (
+        <LeaveAnalytics leaves={leaves} employees={employees} holidays={holidays} />
       )}
 
       {/* TAB 2: LIVE ATTENDANCE & 7-DAY STRIP */}
@@ -864,7 +652,7 @@ export default function DirectorDashboard({
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setAddEmpModalOpen(true)}
-                className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-xl bg-desk-teal hover:bg-desk-tealDark text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
               >
                 <UserPlus className="w-4 h-4 text-sky-400" />
                 + Add New Employee
@@ -1134,7 +922,7 @@ export default function DirectorDashboard({
 
             <a
               href="/api/reports/payroll"
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow transition-all"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-desk-teal to-desk-navy2 hover:from-sky-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow transition-all"
             >
               <Download className="w-4 h-4" /> Download Current Month Payroll CSV
             </a>
@@ -1149,7 +937,7 @@ export default function DirectorDashboard({
               </div>
               <button
                 onClick={() => setAddHolidayOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-desk-teal hover:bg-desk-tealDark text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap flex-shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Holiday
               </button>
@@ -1494,7 +1282,7 @@ export default function DirectorDashboard({
                 <button
                   type="submit"
                   disabled={holidayLoading}
-                  className="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-bold"
+                  className="px-4 py-1.5 rounded-lg bg-desk-teal text-white font-bold"
                 >
                   Save Holiday
                 </button>
